@@ -17,9 +17,13 @@ export const deleteSet = (workoutId: string, id: string) => request(`/workouts/$
 export const workoutDate = ({ startedAtUtc }: Workout) =>
   new Date(startedAtUtc).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 
-export function workoutTime({ startedAtUtc, finishedAtUtc }: Workout) {
-  const start = new Date(startedAtUtc);
-  const time = start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (!finishedAtUtc) return `${time} · In progress`;
-  return `${time} · ${Math.round((new Date(finishedAtUtc).getTime() - start.getTime()) / 60000)} min`;
+const formatTime = (utc: string) => new Date(utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+export const workoutTime = ({ startedAtUtc, finishedAtUtc }: Workout) =>
+  `${formatTime(startedAtUtc)} – ${finishedAtUtc ? formatTime(finishedAtUtc) : 'in progress'}`;
+
+export function workoutDuration({ startedAtUtc, finishedAtUtc }: Workout, now: number) {
+  const end = finishedAtUtc ? Date.parse(finishedAtUtc) : now;
+  const minutes = Math.max(0, Math.floor((end - Date.parse(startedAtUtc)) / 60000));
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }

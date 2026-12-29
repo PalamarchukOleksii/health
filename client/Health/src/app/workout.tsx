@@ -5,11 +5,12 @@ import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { clearExercises, removeExercise, setExercises, useAddedExercises } from '@/addedExercises';
-import { addSet, deleteSet, deleteWorkout, finishWorkout, getWorkout, updateSet, workoutDate, workoutTime, type SetInput } from '@/api/workouts';
+import { addSet, deleteSet, deleteWorkout, finishWorkout, getWorkout, updateSet, workoutDate, workoutDuration, workoutTime, type SetInput } from '@/api/workouts';
 import { EntryRow } from '@/components/EntryRow';
 import { SetDialog } from '@/components/SetDialog';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
+import { useNow } from '@/useNow';
 
 type Editing = { exerciseId: string; exerciseName: string; setId?: string; initial?: SetInput };
 
@@ -18,10 +19,16 @@ export default function WorkoutScreen() {
   const { bottom } = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: workout, error, setError, run, refresh } = useLoad(useCallback(() => getWorkout(id), [id]));
+  const now = useNow();
   const added = useAddedExercises().filter((exercise) => exercise.workoutId === id);
   const [editing, setEditing] = useState<Editing>();
 
   const sets = workout?.sets ?? [];
+  const totals = [
+    { label: 'Sets', value: sets.length },
+    { label: 'Reps', value: sets.reduce((sum, { reps }) => sum + reps, 0) },
+    { label: 'Total kg', value: sets.reduce((sum, { reps, weightKg }) => sum + reps * weightKg, 0) },
+  ];
   const names = new Map<string, string>();
   sets.filter((set) => !added.some(({ exerciseId }) => exerciseId === set.exerciseId)).forEach((set) => names.set(set.exerciseId, set.exerciseName));
   added.forEach(({ exerciseId, exerciseName }) => names.set(exerciseId, exerciseName));
@@ -63,9 +70,22 @@ export default function WorkoutScreen() {
       {workout && (
         <>
           <View>
-            <Text style={styles.title}>{workoutDate(workout)}</Text>
+            <View style={styles.row}>
+              <Text style={styles.title}>{workoutDate(workout)}</Text>
+              <Text style={styles.heading}>{workoutDuration(workout, now)}</Text>
+            </View>
             <Text style={styles.muted}>{workoutTime(workout)}</Text>
           </View>
+          {sets.length > 0 && (
+            <View style={[styles.card, styles.row]}>
+              {totals.map(({ label, value }) => (
+                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
+                  <Text style={styles.heading}>{value.toLocaleString()}</Text>
+                  <Text style={styles.muted}>{label}</Text>
+                </View>
+              ))}
+            </View>
+          )}
           {exercises.map(({ exerciseId, exerciseName }, position) => {
             const exerciseSets = sets.filter((set) => set.exerciseId === exerciseId);
             return (
