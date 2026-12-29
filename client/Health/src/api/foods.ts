@@ -1,0 +1,45 @@
+import { request } from '@/api/client';
+
+// The API stores nutrients per gram, the app shows them per 100 g like food labels do.
+type FoodResponse = {
+  id: string;
+  userId: string | null;
+  name: string;
+  proteinGramsPerGram: number;
+  carbohydratesGramsPerGram: number;
+  fatGramsPerGram: number;
+  caloriesPerGram: number;
+};
+
+export type FoodInput = { name: string; protein: number; carbohydrates: number; fat: number };
+export type Food = FoodInput & { id: string; calories: number; isMine: boolean };
+
+const per100 = (perGram: number) => Number((perGram * 100).toFixed(2));
+const perGram = (per100: number) => Number((per100 / 100).toFixed(6));
+
+const toFood = (food: FoodResponse): Food => ({
+  id: food.id,
+  name: food.name,
+  protein: per100(food.proteinGramsPerGram),
+  carbohydrates: per100(food.carbohydratesGramsPerGram),
+  fat: per100(food.fatGramsPerGram),
+  calories: Math.round(food.caloriesPerGram * 100),
+  isMine: food.userId !== null,
+});
+
+const toRequest = (food: FoodInput) => ({
+  name: food.name,
+  proteinGramsPerGram: perGram(food.protein),
+  carbohydratesGramsPerGram: perGram(food.carbohydrates),
+  fatGramsPerGram: perGram(food.fat),
+});
+
+export async function getFoods() {
+  const foods = await request<FoodResponse[]>('/foods');
+  return foods.map(toFood).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export const getFood = async (id: string) => toFood(await request<FoodResponse>(`/foods/${id}`));
+export const createFood = (food: FoodInput) => request('/foods', 'POST', toRequest(food));
+export const updateFood = (id: string, food: FoodInput) => request(`/foods/${id}`, 'PUT', toRequest(food));
+export const deleteFood = (id: string) => request(`/foods/${id}`, 'DELETE');
