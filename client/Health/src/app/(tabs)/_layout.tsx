@@ -19,6 +19,10 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>Hydration</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="drop.fill" md="water_drop" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="workouts">
+        <NativeTabs.Trigger.Label>Workout</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="dumbbell.fill" md="fitness_center" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
