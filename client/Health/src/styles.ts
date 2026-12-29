@@ -6,6 +6,8 @@ function getColors() {
     return {
       primary: Color.ios.systemBlue,
       onPrimary: '#FFFFFF',
+      highlight: Color.ios.systemBlue,
+      onHighlight: '#FFFFFF',
       background: Color.ios.systemGroupedBackground,
       surface: Color.ios.secondarySystemGroupedBackground,
       text: Color.ios.label,
@@ -19,6 +21,8 @@ function getColors() {
   return {
     primary: dynamic.primary,
     onPrimary: dynamic.onPrimary,
+    highlight: dynamic.primaryContainer,
+    onHighlight: dynamic.onPrimaryContainer,
     background: dynamic.surface,
     surface: dynamic.surfaceContainer,
     text: dynamic.onSurface,
@@ -34,13 +38,22 @@ function createStyles(_scheme: ColorSchemeName | null) {
 
   const styles = StyleSheet.create({
     screen: { flex: 1, padding: 16, gap: 16, backgroundColor: colors.background },
-    row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 },
     title: { fontSize: 28, fontWeight: 'bold', color: colors.text },
     text: { fontSize: 16, color: colors.text },
+    muted: { fontSize: 14, color: colors.placeholder },
+    hero: { flexDirection: 'row', alignItems: 'center', paddingVertical: 24, paddingHorizontal: 12, backgroundColor: colors.highlight, borderRadius: 24 },
+    heroContent: { flex: 1, alignItems: 'center', gap: 4 },
+    heroValue: { fontSize: 48, fontWeight: 'bold', color: colors.onHighlight },
+    heroText: { fontSize: 16, color: colors.onHighlight },
     card: { padding: 16, backgroundColor: colors.surface, borderRadius: 12 },
     input: { padding: 14, backgroundColor: colors.surface, fontSize: 16, color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 10 },
-    button: { padding: 14, alignItems: 'center', backgroundColor: colors.primary, borderRadius: 10 },
+    button: { paddingVertical: 14, paddingHorizontal: 24, alignItems: 'center', backgroundColor: colors.primary, borderRadius: 10 },
     buttonText: { fontSize: 16, fontWeight: '600', color: colors.onPrimary },
+    chip: { flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.surface, borderRadius: 10 },
+    chipText: { fontSize: 16, fontWeight: '600', color: colors.primary },
+    overlay: { flex: 1, padding: 24, paddingTop: 160, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+    dialog: { padding: 20, gap: 16, backgroundColor: colors.surface, borderRadius: 20 },
     link: { padding: 8, fontSize: 16, textAlign: 'center', color: colors.primary },
     error: { fontSize: 14, color: colors.error },
   });
