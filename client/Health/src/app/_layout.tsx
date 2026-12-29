@@ -21,6 +21,7 @@ export default function RootLayout() {
         <Stack.Protected guard={!!token}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="goals" options={{ title: 'Daily goals' }} />
           <Stack.Screen name="foods" options={{ title: 'My foods' }} />
           <Stack.Screen name="my-exercises" options={{ title: 'My exercises' }} />
           <Stack.Screen name="quick-water" options={{ title: 'Quick water amounts' }} />

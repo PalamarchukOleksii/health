@@ -9,6 +9,7 @@ import { useStyles } from '@/styles';
 import { useRefresh } from '@/useRefresh';
 
 const LINKS = [
+  { title: 'Daily goals', href: '/goals' },
   { title: 'My foods', href: '/foods' },
   { title: 'My exercises', href: '/my-exercises' },
   { title: 'Quick water amounts', href: '/quick-water' },
