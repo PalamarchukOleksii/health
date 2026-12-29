@@ -38,8 +38,14 @@ function createStyles(_scheme: ColorSchemeName | null) {
 
   const styles = StyleSheet.create({
     screen: { flex: 1, padding: 16, gap: 16, backgroundColor: colors.background },
+    listHeader: { gap: 16, paddingBottom: 8 },
+    page: { flex: 1, backgroundColor: colors.background },
+    pageContent: { padding: 16, gap: 16 },
+    field: { gap: 6 },
+    list: { gap: 8 },
     row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 },
     title: { fontSize: 28, fontWeight: 'bold', color: colors.text },
+    heading: { fontSize: 18, fontWeight: '600', color: colors.text },
     text: { fontSize: 16, color: colors.text },
     muted: { fontSize: 14, color: colors.placeholder },
     hero: { flexDirection: 'row', alignItems: 'center', paddingVertical: 24, paddingHorizontal: 12, backgroundColor: colors.highlight, borderRadius: 24 },
