@@ -4,14 +4,16 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { colors, styles } from '@/styles';
+
 export function TabScreen({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, padding: 16 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontSize: 28 }}>{title}</Text>
+    <SafeAreaView edges={['top']} style={styles.screen}>
+      <View style={styles.row}>
+        <Text style={styles.title}>{title}</Text>
         <Link href="/settings" asChild>
           <Pressable accessibilityLabel="Settings" hitSlop={12}>
-            <SymbolView name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} />
+            <SymbolView name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} tintColor={colors.primary} />
           </Pressable>
         </Link>
       </View>
