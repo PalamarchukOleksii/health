@@ -1,0 +1,103 @@
+using System.Text;
+using HealthApi;
+using HealthApi.Common;
+using HealthApi.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+  ?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection.");
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.AddSingleton<JwtTokenService>();
+
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
+  ?? throw new InvalidOperationException("Missing Jwt configuration.");
+
+builder.Services
+  .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+  .AddJwtBearer(options =>
+  {
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+      ValidateIssuer = true,
+      ValidIssuer = jwt.Issuer,
+      ValidateAudience = true,
+      ValidAudience = jwt.Audience,
+      ValidateIssuerSigningKey = true,
+      IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+      ValidateLifetime = true,
+      ClockSkew = TimeSpan.FromSeconds(30)
+    };
+  });
+
+builder.Services.AddAuthorization();
+builder.Services.AddValidation();
+
+builder.Services.AddOpenApi(options =>
+{
+  // Feature records are all named Request/Response, so prefix them with the feature name.
+  options.CreateSchemaReferenceId = json => json.Type.DeclaringType is { } feature
+    ? feature.Name + json.Type.Name
+    : OpenApiOptions.CreateDefaultSchemaReferenceId(json);
+
+  options.AddDocumentTransformer((document, context, ct) =>
+  {
+    document.Components ??= new OpenApiComponents();
+    document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+    document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+    {
+      Type = SecuritySchemeType.Http,
+      Scheme = "bearer",
+      BearerFormat = "JWT",
+      Description = "Paste your JWT access token (no 'Bearer ' prefix needed)."
+    };
+
+    var schemeRef = new OpenApiSecuritySchemeReference("Bearer", document);
+    document.Security ??= [];
+    document.Security.Add(new OpenApiSecurityRequirement
+    {
+      [schemeRef] = []
+    });
+
+    return Task.CompletedTask;
+  });
+});
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>(
+        name: "postgres",
+        failureStatus: HealthStatus.Unhealthy,
+        tags: ["db", "ready"]);
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+  app.MapOpenApi();
+  app.UseSwaggerUI(options =>
+      {
+        options.SwaggerEndpoint("/openapi/v1.json", "HealthApi v1");
+        options.RoutePrefix = "docs";
+        options.DocumentTitle = "HealthApi Swagger";
+        options.EnableTryItOutByDefault();
+        options.DisplayRequestDuration();
+        options.EnablePersistAuthorization();
+      });
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapRoutes("/api/v1");
+
+app.Run();

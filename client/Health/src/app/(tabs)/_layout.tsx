@@ -1,0 +1,20 @@
+import { NativeTabs } from 'expo-router/native-tabs';
+
+export default function TabLayout() {
+  return (
+    <NativeTabs>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>At a Glance</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" md="dashboard" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="diary">
+        <NativeTabs.Trigger.Label>Diary</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="hydration">
+        <NativeTabs.Trigger.Label>Hydration</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="drop.fill" md="water_drop" />
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}
