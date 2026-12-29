@@ -20,7 +20,7 @@ public static class CreateExercise
 
         if (exists)
         {
-            return Results.Conflict("Exercise already exists.");
+            return Results.Problem("Exercise already exists.", statusCode: StatusCodes.Status409Conflict);
         }
 
         var exercise = new Exercise { UserId = user.UserId, Name = normalizedName };

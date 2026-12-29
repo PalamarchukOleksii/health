@@ -57,7 +57,8 @@ public static class Routes
     private static void MapAuthRoutes(this IEndpointRouteBuilder group)
     {
         var auth = group.MapGroup("/auth")
-            .WithTags("Auth");
+            .WithTags("Auth")
+            .RequireRateLimiting("auth");
 
         auth.MapPost("/register", RegisterUser.Handle);
         auth.MapPost("/login", LoginUser.Handle);

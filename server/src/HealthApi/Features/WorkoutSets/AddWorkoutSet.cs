@@ -22,7 +22,7 @@ public static class AddWorkoutSet
 
         if (!await db.Exercises.Where(Exercise.VisibleTo(user.UserId)).AnyAsync(e => e.Id == request.ExerciseId, ct))
         {
-            return Results.BadRequest("Unknown exercise.");
+            return Results.Problem("Unknown exercise.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var lastOrder = await db.WorkoutSets

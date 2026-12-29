@@ -34,7 +34,7 @@ public static class CreateFood
 
         if (exists)
         {
-            return Results.Conflict("Food already exists.");
+            return Results.Problem("Food already exists.", statusCode: StatusCodes.Status409Conflict);
         }
 
         var food = new Food

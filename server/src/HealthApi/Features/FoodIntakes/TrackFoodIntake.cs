@@ -35,7 +35,10 @@ public static class TrackFoodIntake
         {
             var foundIds = foods.Select(f => f.Id).ToHashSet();
             var missingIds = foodIds.Where(id => !foundIds.Contains(id)).ToArray();
-            return Results.BadRequest(new { error = "Unknown or inaccessible foods.", missingIds });
+            return Results.Problem(
+                "Unknown or inaccessible foods.",
+                statusCode: StatusCodes.Status400BadRequest,
+                extensions: new Dictionary<string, object?> { ["missingIds"] = missingIds });
         }
 
         var foodIntakes = foods.Select(f => new FoodIntake

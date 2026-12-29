@@ -34,7 +34,7 @@ public static class UpdateFood
 
         if (duplicateExists)
         {
-            return Results.Conflict("Food already exists.");
+            return Results.Problem("Food already exists.", statusCode: StatusCodes.Status409Conflict);
         }
 
         var updated = await db.Foods

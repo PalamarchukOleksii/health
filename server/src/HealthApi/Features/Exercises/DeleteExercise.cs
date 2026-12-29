@@ -21,7 +21,7 @@ public static class DeleteExercise
         catch (PostgresException ex) when (ex.SqlState
             is PostgresErrorCodes.RestrictViolation or PostgresErrorCodes.ForeignKeyViolation)
         {
-            return Results.Conflict("Exercise is used by logged sets and cannot be deleted.");
+            return Results.Problem("Exercise is used by logged sets and cannot be deleted.", statusCode: StatusCodes.Status409Conflict);
         }
     }
 }

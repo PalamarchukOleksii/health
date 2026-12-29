@@ -1,4 +1,5 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using HealthApi;
 using HealthApi.Common;
 using HealthApi.Data;
@@ -22,6 +23,9 @@ builder.Services.AddSingleton<JwtTokenService>();
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
   ?? throw new InvalidOperationException("Missing Jwt configuration.");
 
+if (jwt.Key is not { Length: >= 32 })
+  throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
+
 builder.Services
   .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
   .AddJwtBearer(options =>
@@ -42,6 +46,15 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddValidation();
+builder.Services.AddProblemDetails();
+
+builder.Services.AddRateLimiter(options =>
+{
+  options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+  options.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
+    ctx.Connection.RemoteIpAddress?.ToString() ?? "",
+    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
 
 builder.Services.AddOpenApi(options =>
 {
@@ -95,6 +108,9 @@ if (app.Environment.IsDevelopment())
       });
 }
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -22,7 +22,7 @@ public static class RegisterUser
 
         if (exists)
         {
-            return Results.Conflict("An account with this email already exists.");
+            return Results.Problem("An account with this email already exists.", statusCode: StatusCodes.Status409Conflict);
         }
 
         var user = new User
@@ -40,7 +40,7 @@ public static class RegisterUser
         }
         catch (DbUpdateException)
         {
-            return Results.Conflict("An account with this email already exists.");
+            return Results.Problem("An account with this email already exists.", statusCode: StatusCodes.Status409Conflict);
         }
 
         return Results.Created((string?)null, new { UserId = user.Id, Email = user.Email });
