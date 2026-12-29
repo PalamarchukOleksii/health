@@ -3,6 +3,8 @@ using HealthApi.Features.Exercises;
 using HealthApi.Features.FoodIntakes;
 using HealthApi.Features.Foods;
 using HealthApi.Features.WaterIntakes;
+using HealthApi.Features.Workouts;
+using HealthApi.Features.WorkoutSets;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace HealthApi;
@@ -27,6 +29,7 @@ public static class Routes
         authorized.MapFoodIntakeRoutes();
         authorized.MapWaterRoutes();
         authorized.MapExerciseRoutes();
+        authorized.MapWorkoutRoutes();
     }
 
     private static void MapHealthRoutes(this IEndpointRouteBuilder group)
@@ -106,5 +109,21 @@ public static class Routes
         exercises.MapGet("", GetExercises.Handle);
         exercises.MapPost("", CreateExercise.Handle);
         exercises.MapDelete("/{id:guid}", DeleteExercise.Handle);
+    }
+
+    private static void MapWorkoutRoutes(this IEndpointRouteBuilder group)
+    {
+        var workouts = group.MapGroup("/workouts")
+            .WithTags("Workouts");
+
+        workouts.MapGet("", GetWorkouts.Handle);
+        workouts.MapGet("/{id:guid}", GetWorkout.Handle);
+        workouts.MapPost("", StartWorkout.Handle);
+        workouts.MapPost("/{id:guid}/finish", FinishWorkout.Handle);
+        workouts.MapDelete("/{id:guid}", DeleteWorkout.Handle);
+
+        workouts.MapPost("/{workoutId:guid}/sets", AddWorkoutSet.Handle);
+        workouts.MapPut("/{workoutId:guid}/sets/{id:guid}", UpdateWorkoutSet.Handle);
+        workouts.MapDelete("/{workoutId:guid}/sets/{id:guid}", DeleteWorkoutSet.Handle);
     }
 }
