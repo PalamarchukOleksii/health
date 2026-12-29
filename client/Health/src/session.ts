@@ -6,6 +6,12 @@ const listeners = new Set<() => void>();
 
 export const getToken = () => token;
 
+// The token's middle part is base64url-encoded JSON that includes the email.
+export function getEmail(): string {
+    const payload = token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).email;
+}
+
 export function setToken(value: string | null) {
     token = value;
     if (value) SecureStore.setItem('token', value);

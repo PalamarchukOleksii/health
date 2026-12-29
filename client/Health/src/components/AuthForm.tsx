@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { styles } from '@/styles';
+import { useStyles } from '@/styles';
 
 type Props = {
     title: string;
@@ -10,6 +10,7 @@ type Props = {
 };
 
 export function AuthForm({ title, onSubmit, children }: Props) {
+    const { colors, styles } = useStyles();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -19,8 +20,8 @@ export function AuthForm({ title, onSubmit, children }: Props) {
     return (
         <View style={styles.screen}>
             <Text style={styles.title}>{title}</Text>
-            <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-            <TextInput style={styles.input} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
+            <TextInput style={styles.input} placeholderTextColor={colors.placeholder} placeholder="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+            <TextInput style={styles.input} placeholderTextColor={colors.placeholder} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
             {!!error && <Text style={styles.error}>{error}</Text>}
             <Pressable style={styles.button} accessibilityRole="button" onPress={submit}>
                 <Text style={styles.buttonText}>{title}</Text>

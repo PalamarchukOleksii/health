@@ -1,10 +1,11 @@
 import { Stack } from 'expo-router';
 
 import { useToken } from '@/session';
-import { colors } from '@/styles';
+import { useStyles } from '@/styles';
 
 export default function RootLayout() {
   const token = useToken();
+  const { colors } = useStyles();
 
   return (
     <Stack
@@ -13,6 +14,7 @@ export default function RootLayout() {
         headerTintColor: colors.primary,
         headerTitleStyle: { color: colors.text },
         headerShadowVisible: false,
+        contentStyle: { backgroundColor: colors.background },
       }}>
       <Stack.Protected guard={!!token}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

@@ -4,9 +4,11 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, styles } from '@/styles';
+import { useStyles } from '@/styles';
 
 export function TabScreen({ title, children }: { title: string; children?: ReactNode }) {
+  const { colors, styles } = useStyles();
+
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       <View style={styles.row}>
