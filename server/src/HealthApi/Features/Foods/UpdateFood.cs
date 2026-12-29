@@ -25,14 +25,6 @@ public static class UpdateFood
 
     public static async Task<IResult> Handle(Guid id, CurrentUser user, AppDbContext db, Request request, CancellationToken ct = default)
     {
-        var food = await db.Foods
-            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == user.UserId, ct);
-
-        if (food is null)
-        {
-            return Results.NotFound();
-        }
-
         var normalizedName = request.Name.Trim();
 
         var duplicateExists = await db.Foods
@@ -45,13 +37,14 @@ public static class UpdateFood
             return Results.Conflict("Food already exists.");
         }
 
-        food.Name = normalizedName;
-        food.ProteinGramsPerGram = request.ProteinGramsPerGram;
-        food.CarbohydratesGramsPerGram = request.CarbohydratesGramsPerGram;
-        food.FatGramsPerGram = request.FatGramsPerGram;
+        var updated = await db.Foods
+            .Where(f => f.Id == id && f.UserId == user.UserId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(f => f.Name, normalizedName)
+                .SetProperty(f => f.ProteinGramsPerGram, request.ProteinGramsPerGram)
+                .SetProperty(f => f.CarbohydratesGramsPerGram, request.CarbohydratesGramsPerGram)
+                .SetProperty(f => f.FatGramsPerGram, request.FatGramsPerGram), ct);
 
-        await db.SaveChangesAsync(ct);
-
-        return Results.NoContent();
+        return updated == 0 ? Results.NotFound() : Results.NoContent();
     }
 }
