@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { getGoals } from '@/api/goals';
 import { deleteWater, getWater, trackWater, updateWater, type WaterIntake } from '@/api/water';
 import { AmountDialog } from '@/components/AmountDialog';
 import { DayScreen } from '@/components/DayScreen';
@@ -8,6 +9,7 @@ import { EntryRow } from '@/components/EntryRow';
 import { useQuickWater } from '@/quickWater';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
+import { useLoad } from '@/useLoad';
 
 const NO_WATER: WaterIntake[] = [];
 
@@ -16,6 +18,7 @@ const formatTime = (utc: string) => new Date(utc).toLocaleTimeString([], { hour:
 export default function Hydration() {
   const { colors, styles } = useStyles();
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getWater, NO_WATER);
+  const goal = useLoad(getGoals).data?.waterMl;
   const quickAmounts = useQuickWater();
   const [amount, setAmount] = useState('');
   const [editing, setEditing] = useState<WaterIntake>();
@@ -28,7 +31,7 @@ export default function Hydration() {
   };
 
   return (
-    <DayScreen title="Hydration" icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} value={`${total.toLocaleString()} ml`} daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
+    <DayScreen title="Hydration" icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={total} goal={goal} unit="ml" daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
       {daysAgo === 0 && (
         <>
           <View style={[styles.row, { flexWrap: 'wrap' }]}>

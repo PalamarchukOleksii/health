@@ -4,11 +4,14 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { deleteFoodIntake, getFoodIntakes, MEALS, sumNutrition, updateFoodIntake, type FoodIntake, type Nutrition } from '@/api/diary';
+import { getCalorieGoal, getGoals } from '@/api/goals';
 import { AmountDialog } from '@/components/AmountDialog';
 import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
+import { Nutrients } from '@/components/Nutrients';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
+import { useLoad } from '@/useLoad';
 
 const NO_FOOD: FoodIntake[] = [];
 
@@ -19,15 +22,11 @@ const formatMacros = ({ proteinGrams, carbohydratesGrams, fatGrams }: Nutrition)
 export default function Diary() {
   const { colors, styles } = useStyles();
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getFoodIntakes, NO_FOOD);
+  const { data: goals } = useLoad(getGoals);
   const [editing, setEditing] = useState<FoodIntake>();
   const [hiddenMeals, setHiddenMeals] = useState<number[]>([]);
 
   const total = sumNutrition(entries);
-  const macros = [
-    { label: 'Protein', grams: total.proteinGrams },
-    { label: 'Carbs', grams: total.carbohydratesGrams },
-    { label: 'Fat', grams: total.fatGrams },
-  ];
   const meals = MEALS.map((title, meal) => ({ title, meal, foods: entries.filter((entry) => entry.mealType === meal), hidden: hiddenMeals.includes(meal) }));
 
   const toggle = (meal: number) =>
@@ -39,15 +38,16 @@ export default function Diary() {
   };
 
   return (
-    <DayScreen title="Food Diary" icon={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }} value={formatCalories(total)} daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
-      <View style={[styles.card, styles.row]}>
-        {macros.map(({ label, grams }) => (
-          <View key={label} style={styles.heroContent}>
-            <Text style={styles.text}>{Math.round(grams)} g</Text>
-            <Text style={styles.muted}>{label}</Text>
-          </View>
-        ))}
-      </View>
+    <DayScreen
+      title="Food Diary"
+      icon={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }}
+      total={total.calories}
+      goal={getCalorieGoal(goals)}
+      unit="kcal"
+      summary={<Nutrients total={total} goals={goals} />}
+      daysAgo={daysAgo}
+      goTo={goTo}
+      refresh={refresh}>
       {!!error && !editing && <Text style={styles.error}>{error}</Text>}
       {meals.map(({ title, meal, foods, hidden }) => (
         <View key={title} style={styles.list}>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
+import { Metric } from '@/components/Metric';
 import { TabScreen } from '@/components/TabScreen';
 import { dayLabel } from '@/day';
 import { useStyles } from '@/styles';
@@ -10,14 +11,17 @@ import { useStyles } from '@/styles';
 type Props = {
   title: string;
   icon: SymbolViewProps['name'];
-  value: string;
+  total: number;
+  goal?: number | null;
+  unit: string;
+  summary?: ReactNode;
   daysAgo: number;
   goTo: (daysAgo: number) => void;
   refresh: { refreshing: boolean; onRefresh: () => void };
   children: ReactNode;
 };
 
-export function DayScreen({ title, icon, value, daysAgo, goTo, refresh, children }: Props) {
+export function DayScreen({ title, icon, total, goal, unit, summary, daysAgo, goTo, refresh, children }: Props) {
   const { colors, styles } = useStyles();
 
   const swipe = usePanGesture({
@@ -36,19 +40,17 @@ export function DayScreen({ title, icon, value, daysAgo, goTo, refresh, children
       <GestureDetector gesture={swipe}>
         <View style={{ flexGrow: 1, gap: 16 }}>
           <View style={styles.hero}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Previous day" hitSlop={16} onPress={() => goTo(daysAgo + 1)}>
-              <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} size={32} tintColor={colors.onHighlight} />
-            </Pressable>
-            <View style={styles.heroContent}>
-              <SymbolView name={icon} size={32} tintColor={colors.onHighlight} />
-              <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit>
-                {value}
-              </Text>
+            <View style={styles.row}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Previous day" hitSlop={16} onPress={() => goTo(daysAgo + 1)}>
+                <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} size={28} tintColor={colors.onHighlight} />
+              </Pressable>
               <Text style={styles.heroText}>{dayLabel(daysAgo)}</Text>
+              <Pressable style={{ opacity: daysAgo === 0 ? 0.3 : 1 }} accessibilityRole="button" accessibilityLabel="Next day" hitSlop={16} disabled={daysAgo === 0} onPress={() => goTo(daysAgo - 1)}>
+                <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={28} tintColor={colors.onHighlight} />
+              </Pressable>
             </View>
-            <Pressable style={{ opacity: daysAgo === 0 ? 0.3 : 1 }} accessibilityRole="button" accessibilityLabel="Next day" hitSlop={16} disabled={daysAgo === 0} onPress={() => goTo(daysAgo - 1)}>
-              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={32} tintColor={colors.onHighlight} />
-            </Pressable>
+            <Metric icon={icon} total={total} goal={goal} unit={unit} size={200} />
+            {summary}
           </View>
           {children}
         </View>
