@@ -9,6 +9,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WaterIntake> WaterIntakes => Set<WaterIntake>();
     public DbSet<FoodIntake> FoodIntakes => Set<FoodIntake>();
     public DbSet<Food> Foods => Set<Food>();
+    public DbSet<Exercise> Exercises => Set<Exercise>();
+    public DbSet<Workout> Workouts => Set<Workout>();
+    public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,6 +23,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .HasOne(f => f.Food)
             .WithMany(f => f.FoodIntakes)
             .HasForeignKey(f => f.FoodId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkoutSet>()
+            .HasOne(s => s.Exercise)
+            .WithMany()
+            .HasForeignKey(s => s.ExerciseId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
