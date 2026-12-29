@@ -32,6 +32,9 @@ public static class GetFoodIntakes
             f.QuantityGrams,
             f.MealType,
             f.Calories,
+            f.ProteinGrams,
+            f.CarbohydratesGrams,
+            f.FatGrams,
             f.RecordedAtUtc
         }));
     }
