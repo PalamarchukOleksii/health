@@ -10,7 +10,8 @@ public class Food
     public decimal ProteinGramsPerGram { get; set; }
     public decimal CarbohydratesGramsPerGram { get; set; }
     public decimal FatGramsPerGram { get; set; }
-    public decimal CaloriesPerGram => ProteinGramsPerGram * 4 + CarbohydratesGramsPerGram * 4 + FatGramsPerGram * 9;
+    public decimal AlcoholGramsPerGram { get; set; }
+    public decimal CaloriesPerGram => ProteinGramsPerGram * 4 + CarbohydratesGramsPerGram * 4 + FatGramsPerGram * 9 + AlcoholGramsPerGram * 7;
 
     public virtual ICollection<FoodIntake> FoodIntakes { get; set; } = [];
     public virtual User? User { get; set; }

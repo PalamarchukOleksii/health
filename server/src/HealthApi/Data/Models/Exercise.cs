@@ -7,6 +7,8 @@ public class Exercise
     public Guid Id { get; set; }
     public Guid? UserId { get; set; }
     public required string Name { get; set; }
+    public required string Muscle { get; set; }
+    public required string Equipment { get; set; }
 
     public virtual User? User { get; set; }
 

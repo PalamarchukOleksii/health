@@ -13,7 +13,7 @@ public static class GetExercises
             .AsNoTracking()
             .Where(Exercise.VisibleTo(user.UserId))
             .OrderBy(e => e.Name)
-            .Select(e => new { e.Id, e.Name })
+            .Select(e => new { e.Id, e.UserId, e.Name, e.Muscle, e.Equipment })
             .ToListAsync(ct);
 
         return Results.Ok(exercises);

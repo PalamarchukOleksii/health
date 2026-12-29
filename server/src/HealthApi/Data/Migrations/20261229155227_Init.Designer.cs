@@ -31,6 +31,14 @@ partial class _20261229155227_Init
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<string>("Equipment")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Muscle")
+                    .IsRequired()
+                    .HasColumnType("text");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("text");
@@ -50,6 +58,9 @@ partial class _20261229155227_Init
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
+
+                b.Property<decimal>("AlcoholGramsPerGram")
+                    .HasColumnType("numeric");
 
                 b.Property<decimal>("CarbohydratesGramsPerGram")
                     .HasColumnType("numeric");

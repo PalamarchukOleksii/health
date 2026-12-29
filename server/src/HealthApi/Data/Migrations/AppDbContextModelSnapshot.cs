@@ -33,6 +33,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<string>("Equipment")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Muscle")
+                    .IsRequired()
+                    .HasColumnType("text");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("text");
@@ -52,6 +60,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
+
+                b.Property<decimal>("AlcoholGramsPerGram")
+                    .HasColumnType("numeric");
 
                 b.Property<decimal>("CarbohydratesGramsPerGram")
                     .HasColumnType("numeric");
