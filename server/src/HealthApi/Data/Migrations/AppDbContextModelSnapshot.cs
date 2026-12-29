@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229155227_Init";
+    public override string LastMigrationId => "20261229210225_AddDailyGoals";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("CarbohydratesGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("FatGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("ProteinGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("WaterMl")
+                    .HasColumnType("integer");
+
+                b.HasKey("UserId");
+
+                b.ToTable("DailyGoals");
+            });
 
         modelBuilder.Entity("HealthApi.Data.Models.Exercise", b =>
             {
@@ -211,6 +233,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkoutId");
 
                 b.ToTable("WorkoutSets");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithOne()
+                    .HasForeignKey("HealthApi.Data.Models.DailyGoals", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Exercise", b =>

@@ -12,12 +12,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Exercise> Exercises => Set<Exercise>();
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
+    public DbSet<DailyGoals> DailyGoals => Set<DailyGoals>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
             .IsUnique();
+
+        modelBuilder.Entity<DailyGoals>()
+            .HasKey(g => g.UserId);
+
+        modelBuilder.Entity<DailyGoals>()
+            .HasOne(g => g.User)
+            .WithOne()
+            .HasForeignKey<DailyGoals>(g => g.UserId);
 
         modelBuilder.Entity<FoodIntake>()
             .HasOne(f => f.Food)
