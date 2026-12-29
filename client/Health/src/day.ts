@@ -15,3 +15,8 @@ export function dayLabel(daysAgo: number) {
   if (daysAgo === 1) return 'Yesterday';
   return daysBefore(daysAgo).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 }
+
+export function dayQuery(date: string) {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  return `date=${date}&timeZone=${encodeURIComponent(timeZone)}`;
+}
