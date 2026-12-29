@@ -9,17 +9,16 @@ public static class GetFoodIntakes
 {
     public static async Task<IResult> Handle(
         DateOnly? date,
+        UserTimeZone timeZone,
         MealType? mealType,
         CurrentUser user,
         AppDbContext db,
         CancellationToken ct = default)
     {
-        var targetDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
-
         var entries = await db.FoodIntakes
             .AsNoTracking()
             .Include(f => f.Food)
-            .Where(FoodIntake.RecordedOn(targetDate))
+            .Where(FoodIntake.RecordedOn(date, timeZone))
             .Where(f => f.UserId == user.UserId
                 && (!mealType.HasValue || f.MealType == mealType.Value))
             .OrderByDescending(f => f.RecordedAtUtc)

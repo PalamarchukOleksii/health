@@ -9,15 +9,14 @@ public static class GetWaterIntakes
 {
     public static async Task<IResult> Handle(
         DateOnly? date,
+        UserTimeZone timeZone,
         CurrentUser user,
         AppDbContext db,
         CancellationToken ct = default)
     {
-        var targetDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
-
         var entries = await db.WaterIntakes
             .AsNoTracking()
-            .Where(WaterIntake.RecordedOn(targetDate))
+            .Where(WaterIntake.RecordedOn(date, timeZone))
             .Where(w => w.UserId == user.UserId)
             .OrderByDescending(w => w.RecordedAtUtc)
             .Select(w => new { w.Id, w.AmountMl, w.RecordedAtUtc })

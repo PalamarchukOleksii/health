@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using HealthApi.Common;
 
 namespace HealthApi.Data.Models;
 
@@ -11,10 +12,9 @@ public class WaterIntake
     public Guid UserId { get; set; }
     public virtual User User { get; set; } = null!;
 
-    public static Expression<Func<WaterIntake, bool>> RecordedOn(DateOnly date)
+    public static Expression<Func<WaterIntake, bool>> RecordedOn(DateOnly? date, UserTimeZone timeZone)
     {
-        var startUtc = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-        var endUtc = startUtc.AddDays(1);
+        var (startUtc, endUtc) = timeZone.Day(date);
         return w => w.RecordedAtUtc >= startUtc && w.RecordedAtUtc < endUtc;
     }
 }

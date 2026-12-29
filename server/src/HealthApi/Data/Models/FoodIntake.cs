@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using HealthApi.Common;
 
 namespace HealthApi.Data.Models;
 
@@ -19,10 +20,9 @@ public class FoodIntake
     public virtual User User { get; set; } = null!;
     public virtual Food Food { get; set; } = null!;
 
-    public static Expression<Func<FoodIntake, bool>> RecordedOn(DateOnly date)
+    public static Expression<Func<FoodIntake, bool>> RecordedOn(DateOnly? date, UserTimeZone timeZone)
     {
-        var startUtc = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-        var endUtc = startUtc.AddDays(1);
+        var (startUtc, endUtc) = timeZone.Day(date);
         return f => f.RecordedAtUtc >= startUtc && f.RecordedAtUtc < endUtc;
     }
 }

@@ -9,14 +9,13 @@ public static class GetTotalWaterIntake
 {
     public static async Task<IResult> Handle(
         DateOnly? date,
+        UserTimeZone timeZone,
         CurrentUser user,
         AppDbContext db,
         CancellationToken ct = default)
     {
-        var targetDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
-
         var totalMl = await db.WaterIntakes
-            .Where(WaterIntake.RecordedOn(targetDate))
+            .Where(WaterIntake.RecordedOn(date, timeZone))
             .Where(w => w.UserId == user.UserId)
             .SumAsync(w => (int?)w.AmountMl, ct) ?? 0;
 
