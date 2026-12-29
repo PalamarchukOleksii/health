@@ -4,9 +4,9 @@ using HealthApi.Data;
 using HealthApi.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace HealthApi.Features.FoodItems;
+namespace HealthApi.Features.Foods;
 
-public static class CreateFoodItem
+public static class CreateFood
 {
     public record Request(
         [Required] string Name,
@@ -16,7 +16,7 @@ public static class CreateFoodItem
     {
         IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext context)
         {
-            if (!FoodItem.FitsInOneGram(ProteinGramsPerGram, CarbohydratesGramsPerGram, FatGramsPerGram))
+            if (!Food.FitsInOneGram(ProteinGramsPerGram, CarbohydratesGramsPerGram, FatGramsPerGram))
             {
                 yield return new ValidationResult("Nutrients are per gram of food and cannot add up to more than 1.");
             }
@@ -27,17 +27,17 @@ public static class CreateFoodItem
     {
         var normalizedName = request.Name.Trim();
 
-        var exists = await db.FoodItems
+        var exists = await db.Foods
             .AsNoTracking()
-            .Where(FoodItem.VisibleTo(user.UserId))
+            .Where(Food.VisibleTo(user.UserId))
             .AnyAsync(f => f.Name == normalizedName, ct);
 
         if (exists)
         {
-            return Results.Conflict("Food item already exists.");
+            return Results.Conflict("Food already exists.");
         }
 
-        var foodItem = new FoodItem
+        var food = new Food
         {
             Id = Guid.NewGuid(),
             Name = normalizedName,
@@ -47,9 +47,9 @@ public static class CreateFoodItem
             FatGramsPerGram = request.FatGramsPerGram
         };
 
-        db.FoodItems.Add(foodItem);
+        db.Foods.Add(food);
         await db.SaveChangesAsync(ct);
 
-        return Results.Created((string?)null, foodItem);
+        return Results.Created((string?)null, food);
     }
 }

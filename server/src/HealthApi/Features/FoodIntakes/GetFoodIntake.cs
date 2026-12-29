@@ -14,7 +14,7 @@ public static class GetFoodIntake
     {
         var entry = await db.FoodIntakes
             .AsNoTracking()
-            .Include(f => f.FoodItem)
+            .Include(f => f.Food)
             .FirstOrDefaultAsync(f => f.Id == id && f.UserId == user.UserId, ct);
 
         return entry is null
@@ -22,8 +22,8 @@ public static class GetFoodIntake
             : Results.Ok(new
             {
                 entry.Id,
-                entry.FoodItemId,
-                FoodItemName = entry.FoodItem.Name,
+                entry.FoodId,
+                FoodName = entry.Food.Name,
                 entry.QuantityGrams,
                 entry.MealType,
                 entry.Calories,

@@ -6,18 +6,18 @@ public class FoodIntake
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
-    public Guid FoodItemId { get; set; }
+    public Guid FoodId { get; set; }
     public int QuantityGrams { get; set; }
     public MealType MealType { get; set; }
     public DateTimeOffset RecordedAtUtc { get; set; }
 
-    public decimal Calories => FoodItem.Calories * QuantityGrams;
-    public decimal ProteinGrams => FoodItem.ProteinGramsPerGram * QuantityGrams;
-    public decimal CarbohydratesGrams => FoodItem.CarbohydratesGramsPerGram * QuantityGrams;
-    public decimal FatGrams => FoodItem.FatGramsPerGram * QuantityGrams;
+    public decimal Calories => Food.CaloriesPerGram * QuantityGrams;
+    public decimal ProteinGrams => Food.ProteinGramsPerGram * QuantityGrams;
+    public decimal CarbohydratesGrams => Food.CarbohydratesGramsPerGram * QuantityGrams;
+    public decimal FatGrams => Food.FatGramsPerGram * QuantityGrams;
 
     public virtual User User { get; set; } = null!;
-    public virtual FoodItem FoodItem { get; set; } = null!;
+    public virtual Food Food { get; set; } = null!;
 
     public static Expression<Func<FoodIntake, bool>> RecordedOn(DateOnly date)
     {

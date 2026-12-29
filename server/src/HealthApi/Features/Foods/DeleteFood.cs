@@ -3,15 +3,15 @@ using HealthApi.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace HealthApi.Features.FoodItems;
+namespace HealthApi.Features.Foods;
 
-public static class DeleteFoodItem
+public static class DeleteFood
 {
     public static async Task<IResult> Handle(Guid id, CurrentUser user, AppDbContext db, CancellationToken ct = default)
     {
         try
         {
-            var deleted = await db.FoodItems
+            var deleted = await db.Foods
                 .Where(f => f.Id == id && f.UserId == user.UserId)
                 .ExecuteDeleteAsync(ct);
 
@@ -21,7 +21,7 @@ public static class DeleteFoodItem
         catch (PostgresException ex) when (ex.SqlState
             is PostgresErrorCodes.RestrictViolation or PostgresErrorCodes.ForeignKeyViolation)
         {
-            return Results.Conflict("Food item is used by logged food intakes and cannot be deleted.");
+            return Results.Conflict("Food is used by logged food intakes and cannot be deleted.");
         }
     }
 }

@@ -18,7 +18,7 @@ public static class GetTotalFoodIntake
 
         var entries = await db.FoodIntakes
             .AsNoTracking()
-            .Include(f => f.FoodItem)
+            .Include(f => f.Food)
             .Where(FoodIntake.RecordedOn(targetDate))
             .Where(f => f.UserId == user.UserId
                 && (!mealType.HasValue || f.MealType == mealType.Value))

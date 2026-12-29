@@ -1,6 +1,6 @@
 using HealthApi.Features.Auth;
 using HealthApi.Features.FoodIntakes;
-using HealthApi.Features.FoodItems;
+using HealthApi.Features.Foods;
 using HealthApi.Features.WaterIntakes;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
@@ -22,7 +22,7 @@ public static class Routes
         group.MapAuthRoutes();
 
         var authorized = group.MapGroup("").RequireAuthorization();
-        authorized.MapFoodItemRoutes();
+        authorized.MapFoodRoutes();
         authorized.MapFoodIntakeRoutes();
         authorized.MapWaterRoutes();
     }
@@ -58,16 +58,16 @@ public static class Routes
         auth.MapPost("/login", LoginUser.Handle);
     }
 
-    private static void MapFoodItemRoutes(this IEndpointRouteBuilder group)
+    private static void MapFoodRoutes(this IEndpointRouteBuilder group)
     {
-        var foodItems = group.MapGroup("/food-items")
-            .WithTags("Food Items");
+        var foods = group.MapGroup("/foods")
+            .WithTags("Foods");
 
-        foodItems.MapGet("", GetFoodItems.Handle);
-        foodItems.MapGet("/{id:guid}", GetFoodItem.Handle);
-        foodItems.MapPost("", CreateFoodItem.Handle);
-        foodItems.MapPut("/{id:guid}", UpdateFoodItem.Handle);
-        foodItems.MapDelete("/{id:guid}", DeleteFoodItem.Handle);
+        foods.MapGet("", GetFoods.Handle);
+        foods.MapGet("/{id:guid}", GetFood.Handle);
+        foods.MapPost("", CreateFood.Handle);
+        foods.MapPut("/{id:guid}", UpdateFood.Handle);
+        foods.MapDelete("/{id:guid}", DeleteFood.Handle);
     }
 
     private static void MapFoodIntakeRoutes(this IEndpointRouteBuilder group)

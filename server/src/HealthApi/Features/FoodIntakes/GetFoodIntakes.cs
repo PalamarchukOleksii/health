@@ -18,7 +18,7 @@ public static class GetFoodIntakes
 
         var entries = await db.FoodIntakes
             .AsNoTracking()
-            .Include(f => f.FoodItem)
+            .Include(f => f.Food)
             .Where(FoodIntake.RecordedOn(targetDate))
             .Where(f => f.UserId == user.UserId
                 && (!mealType.HasValue || f.MealType == mealType.Value))
@@ -28,8 +28,8 @@ public static class GetFoodIntakes
         return Results.Ok(entries.Select(f => new
         {
             f.Id,
-            f.FoodItemId,
-            FoodItemName = f.FoodItem.Name,
+            f.FoodId,
+            FoodName = f.Food.Name,
             f.QuantityGrams,
             f.MealType,
             f.Calories,

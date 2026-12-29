@@ -8,7 +8,7 @@ public class User
 
     public virtual ICollection<WaterIntake> WaterIntakes { get; set; } = [];
     public virtual ICollection<FoodIntake> FoodIntakes { get; set; } = [];
-    public virtual ICollection<FoodItem> FoodItems { get; set; } = [];
+    public virtual ICollection<Food> Foods { get; set; } = [];
 
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 }

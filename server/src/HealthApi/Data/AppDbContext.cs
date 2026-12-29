@@ -8,7 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users => Set<User>();
     public DbSet<WaterIntake> WaterIntakes => Set<WaterIntake>();
     public DbSet<FoodIntake> FoodIntakes => Set<FoodIntake>();
-    public DbSet<FoodItem> FoodItems => Set<FoodItem>();
+    public DbSet<Food> Foods => Set<Food>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -17,9 +17,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .IsUnique();
 
         modelBuilder.Entity<FoodIntake>()
-            .HasOne(f => f.FoodItem)
+            .HasOne(f => f.Food)
             .WithMany(f => f.FoodIntakes)
-            .HasForeignKey(f => f.FoodItemId)
+            .HasForeignKey(f => f.FoodId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

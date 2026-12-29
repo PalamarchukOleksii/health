@@ -3,17 +3,17 @@ using HealthApi.Data;
 using HealthApi.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace HealthApi.Features.FoodItems;
+namespace HealthApi.Features.Foods;
 
-public static class GetFoodItems
+public static class GetFoods
 {
     public static async Task<IResult> Handle(CurrentUser user, AppDbContext db, CancellationToken ct = default)
     {
-        var foodItems = await db.FoodItems
+        var foods = await db.Foods
             .AsNoTracking()
-            .Where(FoodItem.VisibleTo(user.UserId))
+            .Where(Food.VisibleTo(user.UserId))
             .ToListAsync(ct);
 
-        return Results.Ok(foodItems);
+        return Results.Ok(foods);
     }
 }
