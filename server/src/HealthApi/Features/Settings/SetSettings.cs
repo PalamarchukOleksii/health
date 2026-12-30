@@ -12,7 +12,8 @@ public static class SetSettings
         [Required] int[] QuickWaterMl,
         bool SwipeActions,
         bool SwipeLeftDeletes,
-        [Required] List<GlanceWidget> Widgets);
+        [Required] List<GlanceWidget> Widgets,
+        [Required, RegularExpression("^(system|light|dark)$", ErrorMessage = "Unknown theme.")] string Theme = "system");
 
     public static async Task<IResult> Handle(Request request, CurrentUser user, AppDbContext db, CancellationToken ct = default)
     {
@@ -25,6 +26,7 @@ public static class SetSettings
                 .SetProperty(s => s.QuickWaterMl, request.QuickWaterMl)
                 .SetProperty(s => s.SwipeActions, request.SwipeActions)
                 .SetProperty(s => s.SwipeLeftDeletes, request.SwipeLeftDeletes)
+                .SetProperty(s => s.Theme, request.Theme)
                 .SetProperty(s => s.Widgets, request.Widgets), ct);
 
         if (updated == 0)
@@ -35,6 +37,7 @@ public static class SetSettings
                 QuickWaterMl = request.QuickWaterMl,
                 SwipeActions = request.SwipeActions,
                 SwipeLeftDeletes = request.SwipeLeftDeletes,
+                Theme = request.Theme,
                 Widgets = request.Widgets
             });
             await db.SaveChangesAsync(ct);

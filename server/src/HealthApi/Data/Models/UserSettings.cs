@@ -6,6 +6,7 @@ public class UserSettings
     public required int[] QuickWaterMl { get; set; }
     public bool SwipeActions { get; set; }
     public bool SwipeLeftDeletes { get; set; }
+    public required string Theme { get; set; }
     public required List<GlanceWidget> Widgets { get; set; }
 
     public virtual User User { get; set; } = null!;

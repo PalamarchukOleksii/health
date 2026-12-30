@@ -11,7 +11,7 @@ public static class GetSettings
         var settings = await db.UserSettings
             .AsNoTracking()
             .Where(s => s.UserId == user.UserId)
-            .Select(s => new { s.QuickWaterMl, s.SwipeActions, s.SwipeLeftDeletes, s.Widgets })
+            .Select(s => new { s.QuickWaterMl, s.SwipeActions, s.SwipeLeftDeletes, s.Theme, s.Widgets })
             .FirstOrDefaultAsync(ct);
 
         return settings is null ? Results.NoContent() : Results.Ok(settings);
