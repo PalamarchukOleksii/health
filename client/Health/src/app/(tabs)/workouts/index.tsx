@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { Text, View } from 'react-native';
 
 import { setExercises } from '@/addedExercises';
@@ -23,7 +24,7 @@ async function getData() {
 }
 
 export default function Workouts() {
-  const { styles } = useStyles();
+  const { colors, styles } = useStyles();
   const { data, error, setError, run, refresh } = useLoad(getData);
   const workouts = data?.workouts;
   const now = useNow();
@@ -52,36 +53,44 @@ export default function Workouts() {
       {workouts && (
         <Button label={current ? 'Continue workout' : 'Start workout'} onPress={() => (current ? open(current.id) : start())} />
       )}
-      <Button variant="outlined" label="Personal records" onPress={() => router.push('/records')} />
-      <Button variant="outlined" label="Muscle distribution" onPress={() => router.push({ pathname: '/progress', params: { type: 'muscleChart' } })} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       {data && (
         <View style={styles.list}>
           <Text style={styles.heading}>Routines</Text>
-          {data.routines.map((routine) => (
-            <EntryRow
-              key={routine.id}
-              title={routine.name}
-              detail={routine.exercises.map(({ exerciseName, sets }) => (sets.length > 0 ? `${sets.length} × ${exerciseName}` : exerciseName)).join(', ')}
-              action={!current && <Button compact variant="outlined" label="Start" onPress={() => start(routine)} />}
-              onEdit={() => router.push({ pathname: '/routine', params: { id: routine.id } })}
-              onDelete={() => run(deleteRoutine(routine.id))}
-            />
-          ))}
+          <View style={styles.group}>
+            {data.routines.map((routine) => (
+              <EntryRow
+                key={routine.id}
+                title={routine.name}
+                detail={routine.exercises.map(({ exerciseName, sets }) => (sets.length > 0 ? `${sets.length} × ${exerciseName}` : exerciseName)).join(', ')}
+                action={
+                  !current && (
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Start ${routine.name}`} hitSlop={8} onPress={() => start(routine)}>
+                      <SymbolView name={{ ios: 'play.circle.fill', android: 'play_circle', web: 'play_circle' }} size={32} tintColor={colors.primary} />
+                    </Pressable>
+                  )
+                }
+                onEdit={() => router.push({ pathname: '/routine', params: { id: routine.id } })}
+                onDelete={() => run(deleteRoutine(routine.id))}
+              />
+            ))}
+          </View>
           <Button variant="text" label="Create routine" onPress={() => router.push('/routine')} />
         </View>
       )}
       <View style={styles.list}>
         {!!workouts?.length && <Text style={styles.heading}>History</Text>}
-        {workouts?.map((workout) => (
-          <Pressable key={workout.id} style={styles.card} accessibilityRole="button" onPress={() => open(workout.id)}>
-            <View style={styles.row}>
-              <Text style={styles.text}>{workoutDate(workout)}</Text>
-              <Text style={styles.text}>{workoutDuration(workout, now)}</Text>
-            </View>
-            <Text style={styles.muted}>{workoutTime(workout)}</Text>
-          </Pressable>
-        ))}
+        <View style={styles.group}>
+          {workouts?.map((workout) => (
+            <Pressable key={workout.id} style={styles.groupRow} accessibilityRole="button" onPress={() => open(workout.id)}>
+              <View style={styles.row}>
+                <Text style={styles.text}>{workoutDate(workout)}</Text>
+                <Text style={styles.text}>{workoutDuration(workout, now)}</Text>
+              </View>
+              <Text style={styles.muted}>{workoutTime(workout)}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </TabScreen>
   );

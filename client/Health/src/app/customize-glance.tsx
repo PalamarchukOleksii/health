@@ -48,7 +48,7 @@ export default function CustomizeGlance() {
       <Text style={styles.muted}>Add a chart</Text>
       <View style={styles.chips}>
         {(Object.keys(CHART_TYPES) as ChartType[]).map((type) => (
-          <Button key={type} compact variant="outlined" label={`+ ${CHART_TYPES[type].title}`} onPress={() => (type === 'exerciseChart' ? router.push('/records') : addChart(type))} />
+          <Button key={type} compact variant="outlined" label={`+ ${CHART_TYPES[type].title}`} onPress={() => (type === 'exerciseChart' ? router.push({ pathname: '/progress', params: { type } }) : addChart(type))} />
         ))}
       </View>
     </ScrollView>
