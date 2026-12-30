@@ -4,9 +4,17 @@ import { Text, View } from 'react-native';
 
 import { Choice } from '@/components/Choice';
 import { EntryActions } from '@/components/EntryActions';
-import { WIDGET_TYPES, type Widget } from '@/glance';
+import { WIDGET_TYPES, type Widget, type WidgetType } from '@/glance';
 import { changeWidget, removeWidget } from '@/settings';
 import { useStyles } from '@/styles';
+
+const DAILY_AVERAGE = 'Daily average of the days you logged. Today only counts if no other day is logged.';
+const PERIOD_TEXTS: Record<WidgetType, string> = {
+  food: DAILY_AVERAGE,
+  water: DAILY_AVERAGE,
+  workout: 'Total of the period.',
+  weight: 'Average of the weights you logged.',
+};
 
 type Props = { widget: Widget; actions: ReactNode };
 
@@ -35,7 +43,7 @@ export function WidgetSettings({ widget, actions }: Props) {
             value={days}
             onChange={(value) => changeWidget({ ...widget, days: value })}
           />
-          {days > 1 && <Text style={styles.muted}>{type === 'workout' ? 'Total of the period.' : 'Daily average of the days you logged. Today only counts if no other day is logged.'}</Text>}
+          {days > 1 && <Text style={styles.muted}>{PERIOD_TEXTS[type]}</Text>}
           {data(days).map(({ key, label }) => (
             <Host key={key} matchContents={{ vertical: true }}>
               <Switch label={label} value={shown.includes(key)} onValueChange={() => toggle(key)} />

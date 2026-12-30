@@ -4,16 +4,16 @@ import { Text, View } from 'react-native';
 import { ProgressCircle } from '@/components/ProgressCircle';
 import { useStyles } from '@/styles';
 
-type Props = { icon: SymbolViewProps['name']; total: number; goal?: number | null; unit: string; size: number };
+type Props = { icon: SymbolViewProps['name']; total: number; goal?: number | null; digits?: number; unit: string; size: number };
 
-export function Metric({ icon, total, goal, unit, size }: Props) {
+export function Metric({ icon, total, goal, digits = 0, unit, size }: Props) {
   const { colors, styles } = useStyles();
 
   const amount = (
     <>
       <SymbolView name={icon} size={32} tintColor={colors.onHighlight} />
       <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit>
-        {Math.round(total).toLocaleString()}
+        {total.toLocaleString([], { maximumFractionDigits: digits })}
       </Text>
     </>
   );

@@ -23,6 +23,10 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>Workout</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="dumbbell.fill" md="fitness_center" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="weight">
+        <NativeTabs.Trigger.Label>Weight</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="scalemass.fill" md="monitor_weight" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

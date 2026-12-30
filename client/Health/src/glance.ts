@@ -1,4 +1,4 @@
-export type WidgetType = 'food' | 'water' | 'workout';
+export type WidgetType = 'food' | 'water' | 'workout' | 'weight';
 export type Widget = { id: string; type: WidgetType; days: number; shown: string[] };
 
 type Item = { key: string; label: string };
@@ -42,6 +42,16 @@ export const WIDGET_TYPES: Record<WidgetType, { title: string; oneDay: string; i
       { key: 'sets', label: 'Sets' },
       { key: 'reps', label: 'Reps' },
       { key: 'weightKg', label: 'Total kg' },
+    ],
+  },
+  weight: {
+    title: 'Body weight',
+    oneDay: 'Latest',
+    initial: ['weight', 'change'],
+    data: (days) => [
+      { key: 'weight', label: days === 1 ? 'Weight' : 'Average weight' },
+      { key: 'change', label: days === 1 ? 'Change since the one before' : 'Change in the period' },
+      ...(days === 1 ? [{ key: 'date', label: 'Date' }] : []),
     ],
   },
 };

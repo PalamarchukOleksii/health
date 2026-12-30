@@ -9,7 +9,7 @@ const DEFAULTS: Settings = {
   quickWaterMl: [200, 300, 500],
   swipeActions: false,
   swipeLeftDeletes: true,
-  widgets: [createWidget('food', 'food', 1), createWidget('water', 'water', 1), createWidget('workout', 'workout', 1)],
+  widgets: [createWidget('food', 'food', 1), createWidget('water', 'water', 1), createWidget('workout', 'workout', 1), createWidget('weight', 'weight', 1)],
 };
 
 // The server has the settings, the phone keeps a copy so that they are there at once.

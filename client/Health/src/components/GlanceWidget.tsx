@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { getFoodTotal } from '@/api/diary';
 import { getCalorieGoal, NUTRIENTS, type Goals } from '@/api/goals';
 import { getWaterTotal } from '@/api/water';
+import { formatChange, getWeights, weightDate, weightSummary } from '@/api/weight';
 import { formatMinutes, getWorkout, getWorkouts, getWorkoutTotal, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
 import { Metric } from '@/components/Metric';
 import { Nutrients } from '@/components/Nutrients';
@@ -28,11 +29,13 @@ async function getAverage<T extends { daysLogged: number }>(getTotal: (date: str
 export async function getWidgetData({ id, type, days }: Widget) {
   return {
     id,
+    type,
     days,
     food: type === 'food' ? await getAverage(getFoodTotal, days) : undefined,
     water: type === 'water' ? await getAverage(getWaterTotal, days) : undefined,
     latest: type === 'workout' && days === 1 ? await getLatestWorkout() : undefined,
     workouts: type === 'workout' && days > 1 ? await getWorkoutTotal(isoDate(0), days) : undefined,
+    weight: type === 'weight' ? weightSummary(await getWeights(), days) : undefined,
   };
 }
 
@@ -49,7 +52,7 @@ type Props = { shown: string[]; data: Awaited<ReturnType<typeof getWidgetData>>;
 export function GlanceWidget({ shown, data, goals }: Props) {
   const { styles } = useStyles();
   const now = useNow();
-  const { days, food, water, latest, workouts } = data;
+  const { type, days, food, water, latest, workouts, weight } = data;
   const daysLogged = (food ?? water)?.daysLogged;
   const nothingLogged = days > 1 && daysLogged === 0;
   const shows = (...keys: string[]) => !nothingLogged && keys.some((key) => shown.includes(key));
@@ -75,6 +78,22 @@ export function GlanceWidget({ shown, data, goals }: Props) {
         {average}
         {shows('amount') && <Metric icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={water.amountMl} goal={goals?.waterMl} unit="ml" size={160} />}
         {shows('left') && heroText(goalText(water.amountMl, goals?.waterMl, 'ml', days))}
+      </Pressable>
+    );
+  }
+
+  if (type === 'weight') {
+    return (
+      <Pressable style={styles.hero} accessibilityRole="button" onPress={() => router.navigate('/weight')}>
+        {!weight && heroText(days > 1 ? `No weight in the last ${days} days` : 'No weight yet')}
+        {weight && (
+          <>
+            {days > 1 && heroText(`Last ${days} days`)}
+            {shows('weight') && <Metric icon={{ ios: 'scalemass.fill', android: 'monitor_weight', web: 'monitor_weight' }} total={weight.weightKg} digits={1} unit="kg" size={160} />}
+            {shows('change') && weight.changeKg !== undefined && heroText(formatChange(weight.changeKg))}
+            {days === 1 && shows('date') && heroText(weightDate(weight.latest))}
+          </>
+        )}
       </Pressable>
     );
   }
