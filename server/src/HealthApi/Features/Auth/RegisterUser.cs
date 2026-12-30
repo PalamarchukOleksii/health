@@ -9,26 +9,26 @@ namespace HealthApi.Features.Auth;
 public static class RegisterUser
 {
     public record Request(
-        [Required, EmailAddress] string Email,
+        [Required, RegularExpression(@"\s*\S{3,50}\s*", ErrorMessage = "Username must be 3 to 50 characters without spaces.")] string Username,
         [Required, MinLength(8, ErrorMessage = "Password must be at least 8 characters.")] string Password);
 
     public static async Task<IResult> Handle(Request request, AppDbContext db, CancellationToken ct = default)
     {
-        var email = User.NormalizeEmail(request.Email);
+        var username = User.NormalizeUsername(request.Username);
 
         var exists = await db.Users
             .AsNoTracking()
-            .AnyAsync(u => u.Email == email, ct);
+            .AnyAsync(u => u.Username == username, ct);
 
         if (exists)
         {
-            return Results.Problem("An account with this email already exists.", statusCode: StatusCodes.Status409Conflict);
+            return Results.Problem("This username is taken.", statusCode: StatusCodes.Status409Conflict);
         }
 
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Email = email,
+            Username = username,
             PasswordHash = PasswordHasher.Hash(request.Password)
         };
 
@@ -40,9 +40,9 @@ public static class RegisterUser
         }
         catch (DbUpdateException)
         {
-            return Results.Problem("An account with this email already exists.", statusCode: StatusCodes.Status409Conflict);
+            return Results.Problem("This username is taken.", statusCode: StatusCodes.Status409Conflict);
         }
 
-        return Results.Created((string?)null, new { UserId = user.Id, Email = user.Email });
+        return Results.Created((string?)null, new { UserId = user.Id, Username = user.Username });
     }
 }

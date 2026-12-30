@@ -8,15 +8,15 @@ namespace HealthApi.Features.Auth;
 
 public static class LoginUser
 {
-    public record Request([Required] string Email, [Required] string Password);
+    public record Request([Required] string Username, [Required] string Password);
 
     public static async Task<IResult> Handle(Request request, AppDbContext db, JwtTokenService tokens, CancellationToken ct = default)
     {
-        var email = User.NormalizeEmail(request.Email);
+        var username = User.NormalizeUsername(request.Username);
 
         var user = await db.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Email == email, ct);
+            .FirstOrDefaultAsync(u => u.Username == username, ct);
 
         if (user is null || !PasswordHasher.Verify(request.Password, user.PasswordHash))
         {
@@ -43,7 +43,7 @@ public static class LoginUser
             RefreshToken = refreshToken.ToString(),
             TokenType = "Bearer",
             UserId = user.Id,
-            Email = user.Email
+            Username = user.Username
         });
     }
 }
