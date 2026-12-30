@@ -6,13 +6,10 @@ import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { logout } from '@/api/auth';
-import { getHealth } from '@/api/health';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { DeleteAccountDialog } from '@/components/DeleteAccountDialog';
-import { getServer } from '@/server';
 import { getUsername } from '@/session';
 import { useStyles } from '@/styles';
-import { useLoad } from '@/useLoad';
 
 const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
   { title: 'Goals', links: [{ title: 'Weight, water and nutrients', href: '/goals' }] },
@@ -40,7 +37,6 @@ export default function Settings() {
   const [username] = useState(getUsername);
   const [changingPassword, setChangingPassword] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const { data: health, error } = useLoad(getHealth);
 
   const chevron = Platform.OS === 'ios' ? <SymbolView name="chevron.right" size={14} tintColor={colors.placeholder} /> : undefined;
 
@@ -57,9 +53,6 @@ export default function Settings() {
               ))}
             </FieldGroup.Section>
           ))}
-          <FieldGroup.Section title="Server">
-            <ListItem supportingText={error ? 'Unreachable' : (health?.status ?? 'Loading...')}>{getServer()}</ListItem>
-          </FieldGroup.Section>
           <FieldGroup.Section title="Account">
             <ListItem supportingText={username}>Signed in as</ListItem>
             <ListItem onPress={() => setChangingPassword(true)}>Change password</ListItem>
