@@ -1,7 +1,7 @@
+import { Host, Switch } from '@expo/ui';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { Checkbox } from '@/components/Checkbox';
 import { Choice } from '@/components/Choice';
 import { EntryActions } from '@/components/EntryActions';
 import { changeWidget, removeWidget, WIDGET_TYPES, type Widget } from '@/glance';
@@ -36,7 +36,9 @@ export function WidgetSettings({ widget, actions }: Props) {
           />
           {days > 1 && <Text style={styles.muted}>{type === 'workout' ? 'Total of the period.' : 'Daily average of the days you logged. Today only counts if no other day is logged.'}</Text>}
           {data(days).map(({ key, label }) => (
-            <Checkbox key={key} style={styles.row} label={label} checked={shown.includes(key)} onChange={() => toggle(key)} />
+            <Host key={key} matchContents={{ vertical: true }}>
+              <Switch label={label} value={shown.includes(key)} onValueChange={() => toggle(key)} />
+            </Host>
           ))}
         </View>
       )}

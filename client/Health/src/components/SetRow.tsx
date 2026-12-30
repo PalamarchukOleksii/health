@@ -62,7 +62,7 @@ export function SetRow({ position, saved, previous, onSave, onDelete }: Props) {
             </View>
             <Input compact accessibilityLabel={`Set ${position} weight in kilograms`} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" selectTextOnFocus />
             <Input compact accessibilityLabel={`Set ${position} reps`} value={reps} onChangeText={setReps} keyboardType="number-pad" selectTextOnFocus />
-            <Checkbox style={styles.setFailure} label={`Set ${position} to failure`} hideLabel checked={toFailure} onChange={() => setToFailure(!toFailure)} />
+            <Checkbox style={styles.setFailure} label={`Set ${position} to failure`} checked={toFailure} onChange={() => setToFailure(!toFailure)} />
             {buttons}
           </View>
           {previous && (
