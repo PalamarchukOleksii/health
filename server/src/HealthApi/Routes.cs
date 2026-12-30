@@ -171,7 +171,6 @@ public static class Routes
 
         goals.MapGet("", GetGoals.Handle);
         goals.MapPut("", SetGoals.Handle);
-        goals.MapDelete("", DeleteGoals.Handle);
     }
 
     private static void MapSettingsRoutes(this IEndpointRouteBuilder group)

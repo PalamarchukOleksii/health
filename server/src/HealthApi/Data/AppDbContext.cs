@@ -19,7 +19,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Routine> Routines => Set<Routine>();
     public DbSet<RoutineExercise> RoutineExercises => Set<RoutineExercise>();
     public DbSet<RoutineSet> RoutineSets => Set<RoutineSet>();
-    public DbSet<DailyGoals> DailyGoals => Set<DailyGoals>();
+    public DbSet<UserGoals> Goals => Set<UserGoals>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,13 +28,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .HasIndex(u => u.Email)
             .IsUnique();
 
-        modelBuilder.Entity<DailyGoals>()
-            .HasKey(g => g.UserId);
+        modelBuilder.Entity<UserGoals>()
+            .HasKey(g => new { g.UserId, g.StartDate });
 
-        modelBuilder.Entity<DailyGoals>()
+        modelBuilder.Entity<UserGoals>()
             .HasOne(g => g.User)
-            .WithOne()
-            .HasForeignKey<DailyGoals>(g => g.UserId);
+            .WithMany()
+            .HasForeignKey(g => g.UserId);
 
         modelBuilder.Entity<UserSettings>()
             .HasKey(s => s.UserId);

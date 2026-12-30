@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230113808_AddDrinks";
+    public override string LastMigrationId => "20261230115702_AddGoalsStartDate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -48,28 +48,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("BodyWeights");
-            });
-
-        modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
-            {
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uuid");
-
-                b.Property<int?>("CarbohydratesGrams")
-                    .HasColumnType("integer");
-
-                b.Property<int?>("FatGrams")
-                    .HasColumnType("integer");
-
-                b.Property<int?>("ProteinGrams")
-                    .HasColumnType("integer");
-
-                b.Property<int?>("WaterMl")
-                    .HasColumnType("integer");
-
-                b.HasKey("UserId");
-
-                b.ToTable("DailyGoals");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Exercise", b =>
@@ -326,6 +304,34 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Users");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.UserGoals", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("date");
+
+                b.Property<int?>("CarbohydratesGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("FatGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("ProteinGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("WaterMl")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("WeightKg")
+                    .HasColumnType("numeric");
+
+                b.HasKey("UserId", "StartDate");
+
+                b.ToTable("Goals");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.UserSettings", b =>
             {
                 b.Property<Guid>("UserId")
@@ -340,6 +346,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("SwipeLeftDeletes")
                     .HasColumnType("boolean");
+
+                b.Property<string>("Theme")
+                    .IsRequired()
+                    .HasColumnType("text");
 
                 b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Widgets", "HealthApi.Data.Models.UserSettings.Widgets#GlanceWidget", b1 =>
                     {
@@ -461,17 +471,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("HealthApi.Data.Models.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("User");
-            });
-
-        modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
-            {
-                b.HasOne("HealthApi.Data.Models.User", "User")
-                    .WithOne()
-                    .HasForeignKey("HealthApi.Data.Models.DailyGoals", "UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -610,6 +609,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("RoutineExercise");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.UserGoals", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.UserSettings", b =>

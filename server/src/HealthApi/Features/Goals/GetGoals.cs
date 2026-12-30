@@ -8,11 +8,12 @@ public static class GetGoals
 {
     public static async Task<IResult> Handle(CurrentUser user, AppDbContext db, CancellationToken ct = default)
     {
-        var goals = await db.DailyGoals
+        var goals = await db.Goals
             .Where(g => g.UserId == user.UserId)
-            .Select(g => new { g.WaterMl, g.ProteinGrams, g.CarbohydratesGrams, g.FatGrams })
-            .FirstOrDefaultAsync(ct);
+            .OrderBy(g => g.StartDate)
+            .Select(g => new { g.StartDate, g.WaterMl, g.ProteinGrams, g.CarbohydratesGrams, g.FatGrams, g.WeightKg })
+            .ToListAsync(ct);
 
-        return goals is null ? Results.NoContent() : Results.Ok(goals);
+        return Results.Ok(goals);
     }
 }
