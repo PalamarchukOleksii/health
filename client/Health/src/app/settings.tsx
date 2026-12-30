@@ -9,7 +9,7 @@ import { logout } from '@/api/auth';
 import { getHealth } from '@/api/health';
 import { DeleteAccountDialog } from '@/components/DeleteAccountDialog';
 import { getServer } from '@/server';
-import { getEmail } from '@/session';
+import { getUsername } from '@/session';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
@@ -36,7 +36,7 @@ const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
 export default function Settings() {
   const { colors, styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
-  const [email] = useState(getEmail);
+  const [username] = useState(getUsername);
   const [deleting, setDeleting] = useState(false);
   const { data: health, error } = useLoad(getHealth);
 
@@ -56,7 +56,7 @@ export default function Settings() {
             </FieldGroup.Section>
           ))}
           <FieldGroup.Section title="Account">
-            <ListItem supportingText={email}>Signed in as</ListItem>
+            <ListItem supportingText={username}>Signed in as</ListItem>
             <ListItem supportingText={`${getServer()}\n${error ? 'Unreachable' : (health?.status ?? 'Loading...')}`}>Server</ListItem>
             <ListItem onPress={logout}>Log out</ListItem>
             <ListItem onPress={() => setDeleting(true)}>Delete account</ListItem>

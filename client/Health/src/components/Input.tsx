@@ -4,7 +4,7 @@ import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers';
 import { PlainInput, type InputProps } from '@/components/PlainInput';
 import { useTextState } from '@/useTextState';
 
-const KEYBOARDS = { 'email-address': 'email', url: 'uri', 'number-pad': 'number', 'decimal-pad': 'decimal' } as const;
+const KEYBOARDS = { url: 'uri', 'number-pad': 'number', 'decimal-pad': 'decimal' } as const;
 const RADIUS = 10;
 
 export function Input(props: InputProps) {
@@ -25,7 +25,7 @@ function MaterialInput({ value, onChangeText, label, unit, placeholder, keyboard
         keyboardOptions={{
           keyboardType: secureTextEntry ? 'password' : keyboardType ? KEYBOARDS[keyboardType] : 'text',
           capitalization: secureTextEntry ? 'none' : autoCapitalize,
-          autoCorrectEnabled: !secureTextEntry,
+          autoCorrectEnabled: !secureTextEntry && autoCapitalize !== 'none',
         }}
         shape={Shape.RoundedCorner({ cornerRadii: { topStart: RADIUS, topEnd: RADIUS, bottomStart: RADIUS, bottomEnd: RADIUS } })}
         colors={{ focusedIndicatorColor: 'transparent', unfocusedIndicatorColor: 'transparent' }}

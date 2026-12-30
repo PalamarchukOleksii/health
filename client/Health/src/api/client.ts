@@ -55,11 +55,11 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
         if (getSession() === session) await (refreshing ??= refresh(session).finally(() => (refreshing = undefined)));
 
         const renewed = getSession();
-        if (renewed?.email !== session.email) throw new Error('Please log in again.');
+        if (renewed?.username !== session.username) throw new Error('Please log in again.');
         response = await send(path, method, body, renewed.accessToken);
     }
 
-    if (response.status === 401) throw new Error(session ? 'Please log in again.' : 'Wrong email or password.');
+    if (response.status === 401) throw new Error(session ? 'Please log in again.' : 'Wrong username or password.');
 
     return read(response);
 }

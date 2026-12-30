@@ -1,14 +1,14 @@
 import { request } from '@/api/client';
 import { getSession, setSession, type Session } from '@/session';
 
-export async function login(email: string, password: string) {
-    const session = await request<Session>('/auth/login', 'POST', { email, password });
-    setSession({ email: session.email, accessToken: session.accessToken, refreshToken: session.refreshToken });
+export async function login(username: string, password: string) {
+    const session = await request<Session>('/auth/login', 'POST', { username, password });
+    setSession({ username: session.username, accessToken: session.accessToken, refreshToken: session.refreshToken });
 }
 
-export async function register(email: string, password: string) {
-    await request('/auth/register', 'POST', { email, password });
-    await login(email, password);
+export async function register(username: string, password: string) {
+    await request('/auth/register', 'POST', { username, password });
+    await login(username, password);
 }
 
 export function logout() {

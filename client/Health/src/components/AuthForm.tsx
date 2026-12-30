@@ -8,21 +8,21 @@ import { useStyles } from '@/styles';
 
 type Props = {
     title: string;
-    onSubmit: (email: string, password: string) => Promise<void>;
+    onSubmit: (username: string, password: string) => Promise<void>;
     children?: ReactNode;
 };
 
 export function AuthForm({ title, onSubmit, children }: Props) {
     const { styles } = useStyles();
     const [server, setServerText] = useState(getServer);
-    const [email, setEmail] = useState('');
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
     const submit = async () => {
         try {
             setServer(server);
-            await onSubmit(email, password);
+            await onSubmit(username, password);
         } catch (e) {
             setError((e as Error).message);
         }
@@ -32,7 +32,7 @@ export function AuthForm({ title, onSubmit, children }: Props) {
         <View style={styles.screen}>
             <Text style={styles.title}>{title}</Text>
             <Input label="Server address" value={server} onChangeText={setServerText} autoCapitalize="none" keyboardType="url" />
-            <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+            <Input label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" />
             <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
             {!!error && <Text style={styles.error}>{error}</Text>}
             <Button label={title} onPress={submit} />

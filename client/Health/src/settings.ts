@@ -2,7 +2,7 @@ import { Alert } from 'react-native';
 
 import { getSettings, saveSettings, type Settings } from '@/api/settings';
 import { createWidget, type ChartType, type Widget, type WidgetType } from '@/glance';
-import { getEmail } from '@/session';
+import { getUsername } from '@/session';
 import { createStore } from '@/store';
 
 const DEFAULTS: Settings = {
@@ -20,12 +20,12 @@ let queue = Promise.resolve();
 export const useSettings = store.useValue;
 
 export function loadSettings() {
-  const email = getEmail();
+  const username = getUsername();
   const before = changes;
   queue = queue
     .then(getSettings)
     .then((settings = DEFAULTS) => {
-      if (getEmail() !== email) return;
+      if (getUsername() !== username) return;
       saved = settings;
       if (changes === before) store.set(settings);
     })
@@ -33,17 +33,17 @@ export function loadSettings() {
 }
 
 export function changeSettings(change: Partial<Settings>) {
-  const email = getEmail();
+  const username = getUsername();
   store.set({ ...store.get(), ...change });
   changes++;
   queue = queue.then(async () => {
-    if (getEmail() !== email) return;
+    if (getUsername() !== username) return;
     const settings = store.get();
     try {
       await saveSettings(settings);
       saved = settings;
     } catch (e) {
-      if (getEmail() !== email) return;
+      if (getUsername() !== username) return;
       store.set(saved);
       Alert.alert('Settings not saved', (e as Error).message);
     }
