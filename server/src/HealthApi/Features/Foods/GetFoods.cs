@@ -19,6 +19,17 @@ public static class GetFoods
             .Select(f => f.FoodId)
             .ToHashSetAsync(ct);
 
+        var recipes = await db.RecipeIngredients
+            .Where(i => i.Recipe.UserId == user.UserId)
+            .Select(i => i.RecipeId)
+            .ToHashSetAsync(ct);
+
+        var portions = (await db.FoodPortions
+            .Where(p => p.UserId == user.UserId)
+            .OrderBy(p => p.Grams)
+            .Select(p => new { p.FoodId, p.Name, p.Grams })
+            .ToListAsync(ct)).ToLookup(p => p.FoodId, p => new { p.Name, p.Grams });
+
         var lastLogged = await db.FoodIntakes
             .Where(f => f.UserId == user.UserId && f.FoodId != null)
             .GroupBy(f => f.FoodId!.Value)
@@ -36,6 +47,8 @@ public static class GetFoods
             f.FatGramsPerGram,
             f.AlcoholGramsPerGram,
             f.CaloriesPerGram,
+            IsRecipe = recipes.Contains(f.Id),
+            Portions = portions[f.Id],
             IsFavorite = favorites.Contains(f.Id),
             LastLoggedAtUtc = lastLogged.GetValueOrDefault(f.Id)
         }));

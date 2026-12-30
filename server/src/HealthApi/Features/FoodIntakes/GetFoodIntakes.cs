@@ -29,6 +29,13 @@ public static class GetFoodIntakes
             .Select(f => f.FoodId)
             .ToHashSetAsync(ct);
 
+        var foodIds = entries.Select(f => f.FoodId).ToList();
+        var portions = (await db.FoodPortions
+            .Where(p => p.UserId == user.UserId && foodIds.Contains(p.FoodId))
+            .OrderBy(p => p.Grams)
+            .Select(p => new { p.FoodId, p.Name, p.Grams })
+            .ToListAsync(ct)).ToLookup(p => (Guid?)p.FoodId, p => new { p.Name, p.Grams });
+
         return Results.Ok(entries.Select(f => new
         {
             f.Id,
@@ -41,6 +48,7 @@ public static class GetFoodIntakes
             f.CarbohydratesGrams,
             f.FatGrams,
             f.RecordedAtUtc,
+            Portions = portions[f.FoodId],
             IsFavorite = f.FoodId.HasValue && favorites.Contains(f.FoodId.Value)
         }));
     }

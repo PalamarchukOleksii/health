@@ -4,6 +4,7 @@ using HealthApi.Features.Exercises;
 using HealthApi.Features.FoodIntakes;
 using HealthApi.Features.Foods;
 using HealthApi.Features.Goals;
+using HealthApi.Features.Recipes;
 using HealthApi.Features.Routines;
 using HealthApi.Features.Settings;
 using HealthApi.Features.WaterIntakes;
@@ -30,6 +31,7 @@ public static class Routes
 
         var authorized = group.MapGroup("").RequireAuthorization();
         authorized.MapFoodRoutes();
+        authorized.MapRecipeRoutes();
         authorized.MapFoodIntakeRoutes();
         authorized.MapWaterRoutes();
         authorized.MapBodyWeightRoutes();
@@ -84,6 +86,18 @@ public static class Routes
         foods.MapDelete("/{id:guid}", DeleteFood.Handle);
         foods.MapPut("/{id:guid}/favorite", AddFavoriteFood.Handle);
         foods.MapDelete("/{id:guid}/favorite", RemoveFavoriteFood.Handle);
+        foods.MapPut("/{id:guid}/portions", SetFoodPortions.Handle);
+    }
+
+    // A recipe is a food with ingredients, so it is listed, logged and deleted as a food.
+    private static void MapRecipeRoutes(this IEndpointRouteBuilder group)
+    {
+        var recipes = group.MapGroup("/recipes")
+            .WithTags("Recipes");
+
+        recipes.MapGet("/{id:guid}", GetRecipe.Handle);
+        recipes.MapPost("", CreateRecipe.Handle);
+        recipes.MapPut("/{id:guid}", UpdateRecipe.Handle);
     }
 
     private static void MapFoodIntakeRoutes(this IEndpointRouteBuilder group)
