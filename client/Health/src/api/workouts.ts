@@ -13,6 +13,8 @@ export const getWorkouts = () => request<Workout[]>('/workouts');
 export const getWorkout = (id: string) => request<Workout & { sets: WorkoutSet[] }>(`/workouts/${id}`);
 export const getWorkoutTotal = (date: string, days: number) =>
   request<SetTotals & { workouts: number; minutes: number }>(`/workouts/total?${dayQuery(date, days)}`);
+export type MuscleSets = { muscle: string; sets: number };
+export const getMuscleSets = (date: string, days: number) => request<MuscleSets[]>(`/workouts/muscles?${dayQuery(date, days)}`);
 export const startWorkout = (routineId?: string) => request<Workout>(`/workouts${routineId ? `?routineId=${routineId}` : ''}`, 'POST');
 export const finishWorkout = (id: string) => request(`/workouts/${id}/finish`, 'POST');
 export const deleteWorkout = (id: string) => request(`/workouts/${id}`, 'DELETE');

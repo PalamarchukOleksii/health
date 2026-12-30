@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 
 import { getSettings, saveSettings, type Settings } from '@/api/settings';
-import { createWidget, type Widget, type WidgetType } from '@/glance';
+import { createWidget, type ChartType, type Widget, type WidgetType } from '@/glance';
 import { getToken } from '@/session';
 import { createStore } from '@/store';
 
@@ -63,6 +63,9 @@ export function addWidget(type: WidgetType) {
   const { widgets } = store.get();
   changeSettings({ widgets: [...widgets, createWidget(type, String(Date.now()), widgets.some((widget) => widget.type === type) ? 7 : 1)] });
 }
+
+export const addChart = (type: ChartType, days = 30, shown: string[] = []) =>
+  changeSettings({ widgets: [...store.get().widgets, { id: String(Date.now()), type, days, shown }] });
 
 export const changeWidget = (changed: Widget) => changeSettings({ widgets: store.get().widgets.map((widget) => (widget.id === changed.id ? changed : widget)) });
 

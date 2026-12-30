@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
@@ -44,6 +45,7 @@ export default function Hydration() {
         <Button label="Add" compact onPress={() => run(trackWater(Number(amount), daysAgo), () => setAmount(''))} />
       </View>
       {!!error && !editing && <Text style={styles.error}>{error}</Text>}
+      <Button variant="outlined" label="Water chart" onPress={() => router.push({ pathname: '/progress', params: { type: 'waterChart' } })} />
       <View style={styles.list}>
         {entries.map((entry) => (
           <EntryRow key={entry.id} title={`${entry.amountMl.toLocaleString()} ml`} detail={formatTime(entry.recordedAtUtc)} onEdit={() => edit(entry)} onDelete={() => run(deleteWater(entry.id))} />

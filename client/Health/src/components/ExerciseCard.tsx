@@ -6,16 +6,21 @@ import { Fold } from '@/components/Fold';
 import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 
-export type ExerciseActions = { position: number; count: number; onMove?: (to: number) => void; onRemove?: () => void };
+export type ExerciseActions = { position: number; count: number; onMove?: (to: number) => void; onRemove?: () => void; onShowProgress?: () => void };
 type Props = ExerciseActions & { name: string; hasSets: boolean; children: ReactNode };
 
-export function ExerciseCard({ name, position, count, onMove, onRemove, hasSets, children }: Props) {
+export function ExerciseCard({ name, position, count, onMove, onRemove, onShowProgress, hasSets, children }: Props) {
   const { colors, styles } = useStyles();
 
   return (
     <View style={[styles.card, styles.list]}>
       <View style={styles.row}>
         <Text style={[styles.heading, { flex: 1 }]}>{name}</Text>
+        {onShowProgress && (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${name} progress`} hitSlop={8} onPress={onShowProgress}>
+            <SymbolView name={{ ios: 'chart.line.uptrend.xyaxis', android: 'show_chart', web: 'show_chart' }} tintColor={colors.placeholder} />
+          </Pressable>
+        )}
         {onRemove && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${name}`} hitSlop={8} onPress={onRemove}>
             <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={colors.placeholder} />

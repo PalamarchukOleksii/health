@@ -52,6 +52,8 @@ export default function Workouts() {
       {workouts && (
         <Button label={current ? 'Continue workout' : 'Start workout'} onPress={() => (current ? open(current.id) : start())} />
       )}
+      <Button variant="outlined" label="Personal records" onPress={() => router.push('/records')} />
+      <Button variant="outlined" label="Muscle distribution" onPress={() => router.push({ pathname: '/progress', params: { type: 'muscleChart' } })} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       {data && (
         <View style={styles.list}>

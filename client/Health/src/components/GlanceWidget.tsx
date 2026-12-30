@@ -1,17 +1,20 @@
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
+import { getChart } from '@/api/charts';
 import { getFoodTotal } from '@/api/diary';
 import { getCalorieGoal, NUTRIENTS, type Goals } from '@/api/goals';
 import { getWaterTotal } from '@/api/water';
 import { formatChange, getWeights, weightDate, weightSummary } from '@/api/weight';
 import { formatMinutes, getWorkout, getWorkouts, getWorkoutTotal, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { Chart } from '@/components/Chart';
 import { Metric } from '@/components/Metric';
+import { MuscleChart } from '@/components/MuscleChart';
 import { Nutrients } from '@/components/Nutrients';
 import { Pressable } from '@/components/Pressable';
 import { WorkoutTotals } from '@/components/WorkoutTotals';
 import { isoDate } from '@/day';
-import type { Widget } from '@/glance';
+import { isChart, type Widget } from '@/glance';
 import { useStyles } from '@/styles';
 import { useNow } from '@/useNow';
 
@@ -26,7 +29,7 @@ async function getAverage<T extends { daysLogged: number }>(getTotal: (date: str
   return average?.daysLogged ? average : getTotal(isoDate(0), days);
 }
 
-export async function getWidgetData({ id, type, days }: Widget) {
+export async function getWidgetData({ id, type, days, shown }: Widget) {
   return {
     id,
     type,
@@ -35,6 +38,7 @@ export async function getWidgetData({ id, type, days }: Widget) {
     water: type === 'water' ? await getAverage(getWaterTotal, days) : undefined,
     latest: type === 'workout' && days === 1 ? await getLatestWorkout() : undefined,
     workouts: type === 'workout' && days > 1 ? await getWorkoutTotal(isoDate(0), days) : undefined,
+    chart: isChart(type) ? await getChart(type, days, shown) : undefined,
     weight: type === 'weight' ? weightSummary(await getWeights(), days) : undefined,
   };
 }
@@ -52,13 +56,15 @@ type Props = { shown: string[]; data: Awaited<ReturnType<typeof getWidgetData>>;
 export function GlanceWidget({ shown, data, goals }: Props) {
   const { styles } = useStyles();
   const now = useNow();
-  const { type, days, food, water, latest, workouts, weight } = data;
+  const { type, days, food, water, latest, workouts, weight, chart } = data;
   const daysLogged = (food ?? water)?.daysLogged;
   const nothingLogged = days > 1 && daysLogged === 0;
   const shows = (...keys: string[]) => !nothingLogged && keys.some((key) => shown.includes(key));
 
   const heroText = (text: string) => <Text style={[styles.heroText, { textAlign: 'center' }]}>{text}</Text>;
   const average = days > 1 && heroText(nothingLogged ? `Nothing logged in the last ${days} days` : `Daily average, ${daysLogged} of ${days} days logged`);
+
+  if (chart) return 'muscles' in chart ? <MuscleChart {...chart} /> : <Chart {...chart} />;
 
   if (food) {
     const goal = getCalorieGoal(goals);

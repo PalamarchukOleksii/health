@@ -84,6 +84,7 @@ export default function WorkoutScreen() {
                 actions={{
                   position,
                   count: exercises.length,
+                  onShowProgress: () => router.push({ pathname: '/exercise-progress', params: { id: exerciseId, name: exerciseName } }),
                   onMove: workout.finishedAtUtc ? undefined : (to) => moveExercise(id, exercises, position, to),
                   onRemove: exerciseSets.every((set) => set.isPlanned) ? () => run(Promise.all(exerciseSets.map((set) => deleteSet(id, set.id)))).then(() => removeExercise(id, exerciseId)) : undefined,
                 }}

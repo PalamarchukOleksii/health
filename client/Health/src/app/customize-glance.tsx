@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Pressable } from '@/components/Pressable';
 import { WidgetSettings } from '@/components/WidgetSettings';
-import { WIDGET_TYPES, type WidgetType } from '@/glance';
-import { addWidget, moveWidget, useSettings } from '@/settings';
+import { CHART_TYPES, WIDGET_TYPES, type ChartType, type WidgetType } from '@/glance';
+import { addChart, addWidget, moveWidget, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 export default function CustomizeGlance() {
@@ -42,6 +43,12 @@ export default function CustomizeGlance() {
       <View style={styles.chips}>
         {(Object.keys(WIDGET_TYPES) as WidgetType[]).map((type) => (
           <Button key={type} compact variant="outlined" label={`+ ${WIDGET_TYPES[type].title}`} onPress={() => addWidget(type)} />
+        ))}
+      </View>
+      <Text style={styles.muted}>Add a chart</Text>
+      <View style={styles.chips}>
+        {(Object.keys(CHART_TYPES) as ChartType[]).map((type) => (
+          <Button key={type} compact variant="outlined" label={`+ ${CHART_TYPES[type].title}`} onPress={() => (type === 'exerciseChart' ? router.push('/records') : addChart(type))} />
         ))}
       </View>
     </ScrollView>

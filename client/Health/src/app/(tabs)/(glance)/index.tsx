@@ -6,7 +6,7 @@ import { getGoals } from '@/api/goals';
 import { Button } from '@/components/Button';
 import { getWidgetData, GlanceWidget } from '@/components/GlanceWidget';
 import { TabScreen } from '@/components/TabScreen';
-import { WIDGET_TYPES, type Widget } from '@/glance';
+import { isChart, WIDGET_TYPES, type Widget } from '@/glance';
 import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
@@ -25,7 +25,7 @@ export default function AtAGlance() {
     <TabScreen {...refresh}>
       {!!error && <Text style={styles.error}>{error}</Text>}
       {widgets.map(({ id, type, days, shown }) => {
-        if (!WIDGET_TYPES[type].data(days).some(({ key }) => shown.includes(key))) return null;
+        if (!isChart(type) && !WIDGET_TYPES[type].data(days).some(({ key }) => shown.includes(key))) return null;
         const result = data?.results.find((other) => other.id === id && other.days === days);
         return result && <GlanceWidget key={id} shown={shown} data={result} goals={data?.goals} />;
       })}

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
@@ -43,6 +44,7 @@ export default function Weight() {
               </View>
             )}
             <Button label="Add weight" onPress={() => setAdding(true)} />
+            <Button variant="outlined" label="Weight chart" onPress={() => router.push({ pathname: '/progress', params: { type: 'weightChart' } })} />
             {!!error && !isOpen && <Text style={styles.error}>{error}</Text>}
           </View>
         }

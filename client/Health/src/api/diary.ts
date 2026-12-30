@@ -1,5 +1,5 @@
 import { request } from '@/api/client';
-import { dayQuery, recordedAt } from '@/day';
+import { dayQuery, isoDate, parseDate, recordedAt } from '@/day';
 
 // The position is the number the API uses for the meal.
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -22,6 +22,9 @@ export async function getFoodTotal(date: string, days: number) {
     daysLogged: total.daysLogged,
   };
 }
+
+export const getDailyNutrition = async (days: number, key: keyof Nutrition) =>
+  (await request<(Nutrition & { date: string })[]>(`/food-intakes/daily?${dayQuery(isoDate(0), days)}`)).map((day) => ({ date: parseDate(day.date), value: day[key] }));
 
 export const sumNutrition = (entries: Nutrition[]) =>
   entries.reduce<Nutrition>(

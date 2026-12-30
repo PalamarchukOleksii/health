@@ -6,6 +6,8 @@ export function daysBefore(daysAgo: number) {
 
 export const daysSince = (date: Date) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86_400_000);
 
+export const parseDate = (isoDate: string) => new Date(`${isoDate}T00:00`);
+
 export function isoDate(daysAgo: number) {
   const date = daysBefore(daysAgo);
   const pad = (value: number) => String(value).padStart(2, '0');

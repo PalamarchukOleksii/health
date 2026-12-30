@@ -25,6 +25,12 @@ export function weightSummary(weights: BodyWeight[], days: number) {
   };
 }
 
+export const weightPoints = (weights: BodyWeight[], days: number) =>
+  weights
+    .map(({ recordedAtUtc, weightKg }) => ({ date: new Date(recordedAtUtc), value: weightKg }))
+    .filter(({ date }) => daysSince(date) < days)
+    .reverse();
+
 export function formatChange(changeKg: number) {
   const rounded = Math.round(changeKg * 10) / 10;
   if (rounded === 0) return 'No change';

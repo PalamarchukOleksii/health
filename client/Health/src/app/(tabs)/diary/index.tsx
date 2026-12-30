@@ -59,6 +59,7 @@ export default function Diary() {
       goTo={goTo}
       refresh={refresh}>
       {!!error && !editing && <Text style={styles.error}>{error}</Text>}
+      <Button variant="outlined" label="Nutrition charts" onPress={() => router.push({ pathname: '/progress', params: { type: 'caloriesChart' } })} />
       {meals.map(({ title, meal, foods, hidden }) => (
         <View key={title} style={styles.list}>
           <View style={[styles.row, { paddingVertical: 8 }]}>

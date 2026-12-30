@@ -1,5 +1,8 @@
 export type WidgetType = 'food' | 'water' | 'workout' | 'weight';
-export type Widget = { id: string; type: WidgetType; days: number; shown: string[] };
+export type FoodChartType = 'caloriesChart' | 'proteinChart' | 'carbsChart' | 'fatChart';
+export type ChartType = FoodChartType | 'waterChart' | 'weightChart' | 'muscleChart' | 'exerciseChart';
+// An exercise chart has the id and the name of the exercise in shown.
+export type Widget = { id: string; type: WidgetType | ChartType; days: number; shown: string[] };
 
 type Item = { key: string; label: string };
 
@@ -55,5 +58,18 @@ export const WIDGET_TYPES: Record<WidgetType, { title: string; oneDay: string; i
     ],
   },
 };
+
+export const CHART_TYPES: Record<ChartType, { title: string; periods: number[] }> = {
+  caloriesChart: { title: 'Calories chart', periods: [7, 30, 90] },
+  proteinChart: { title: 'Protein chart', periods: [7, 30, 90] },
+  carbsChart: { title: 'Carbs chart', periods: [7, 30, 90] },
+  fatChart: { title: 'Fat chart', periods: [7, 30, 90] },
+  waterChart: { title: 'Water chart', periods: [7, 30, 90] },
+  weightChart: { title: 'Weight chart', periods: [30, 90, 365] },
+  muscleChart: { title: 'Muscle distribution', periods: [7, 30, 90] },
+  exerciseChart: { title: 'Exercise chart', periods: [30, 90, 365] },
+};
+
+export const isChart = (type: Widget['type']): type is ChartType => type in CHART_TYPES;
 
 export const createWidget = (type: WidgetType, id: string, days: number): Widget => ({ id, type, days, shown: WIDGET_TYPES[type].initial });
