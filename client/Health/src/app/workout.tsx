@@ -5,8 +5,9 @@ import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { clearExercises, removeExercise, setExercises, useAddedExercises } from '@/addedExercises';
-import { deleteWorkout, finishWorkout, getWorkout, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { deleteWorkout, finishWorkout, getWorkout, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
 import { WorkoutExercise } from '@/components/WorkoutExercise';
+import { WorkoutTotals } from '@/components/WorkoutTotals';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 import { useNow } from '@/useNow';
@@ -20,11 +21,6 @@ export default function WorkoutScreen() {
   const added = useAddedExercises().filter((exercise) => exercise.workoutId === id);
 
   const sets = workout?.sets ?? [];
-  const totals = [
-    { label: 'Sets', value: sets.length },
-    { label: 'Reps', value: sets.reduce((sum, { reps }) => sum + reps, 0) },
-    { label: 'Total kg', value: sets.reduce((sum, { reps, weightKg }) => sum + reps * weightKg, 0) },
-  ];
   const names = new Map<string, string>();
   sets.filter((set) => !added.some(({ exerciseId }) => exerciseId === set.exerciseId)).forEach((set) => names.set(set.exerciseId, set.exerciseName));
   added.forEach(({ exerciseId, exerciseName }) => names.set(exerciseId, exerciseName));
@@ -63,13 +59,8 @@ export default function WorkoutScreen() {
             <Text style={styles.muted}>{workoutTime(workout)}</Text>
           </View>
           {sets.length > 0 && (
-            <View style={[styles.card, styles.row]}>
-              {totals.map(({ label, value }) => (
-                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={styles.heading}>{value.toLocaleString()}</Text>
-                  <Text style={styles.muted}>{label}</Text>
-                </View>
-              ))}
+            <View style={styles.card}>
+              <WorkoutTotals totals={sumSets(sets)} />
             </View>
           )}
           {exercises.map(({ exerciseId, exerciseName }, position) => {

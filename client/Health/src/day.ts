@@ -16,7 +16,7 @@ export function dayLabel(daysAgo: number) {
   return daysBefore(daysAgo).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
-export function dayQuery(date: string) {
+export function dayQuery(date: string, days = 1) {
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  return `date=${date}&timeZone=${encodeURIComponent(timeZone)}`;
+  return `date=${date}&days=${days}&timeZone=${encodeURIComponent(timeZone)}`;
 }

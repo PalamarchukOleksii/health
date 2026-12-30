@@ -1,14 +1,18 @@
 import { request } from '@/api/client';
+import { dayQuery } from '@/day';
 
 // The position is the number the API uses for the type.
 export const SET_TYPES = ['Regular', 'Warm-up', 'Drop set'];
 
 export type SetInput = { reps: number; weightKg: number; type: number; toFailure: boolean };
 export type WorkoutSet = SetInput & { id: string; exerciseId: string; exerciseName: string };
+export type SetTotals = { sets: number; reps: number; weightKg: number };
 export type Workout = { id: string; startedAtUtc: string; finishedAtUtc: string | null };
 
 export const getWorkouts = () => request<Workout[]>('/workouts');
 export const getWorkout = (id: string) => request<Workout & { sets: WorkoutSet[] }>(`/workouts/${id}`);
+export const getWorkoutTotal = (date: string, days: number) =>
+  request<SetTotals & { workouts: number; minutes: number }>(`/workouts/total?${dayQuery(date, days)}`);
 export const startWorkout = () => request<Workout>('/workouts', 'POST');
 export const finishWorkout = (id: string) => request(`/workouts/${id}/finish`, 'POST');
 export const deleteWorkout = (id: string) => request(`/workouts/${id}`, 'DELETE');
@@ -26,8 +30,16 @@ const formatTime = (utc: string) => new Date(utc).toLocaleTimeString([], { hour:
 export const workoutTime = ({ startedAtUtc, finishedAtUtc }: Workout) =>
   `${formatTime(startedAtUtc)} – ${finishedAtUtc ? formatTime(finishedAtUtc) : 'in progress'}`;
 
+export const formatMinutes = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);
+
+export const sumSets = (sets: SetInput[]): SetTotals => ({
+  sets: sets.length,
+  reps: sets.reduce((sum, { reps }) => sum + reps, 0),
+  weightKg: sets.reduce((sum, { reps, weightKg }) => sum + reps * weightKg, 0),
+});
+
 export function workoutDuration({ startedAtUtc, finishedAtUtc }: Workout, now: number) {
   const end = finishedAtUtc ? Date.parse(finishedAtUtc) : now;
   const minutes = Math.max(0, Math.floor((end - Date.parse(startedAtUtc)) / 60000));
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return formatMinutes(minutes);
 }
