@@ -1,6 +1,6 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5007';
+import { getServer } from '@/server';
 
 export async function getHealth(): Promise<{ status: string }> {
-  const response = await fetch(`${API_URL}/api/v1/health`);
+  const response = await fetch(`${getServer()}/api/v1/health`);
   return response.json();
 }

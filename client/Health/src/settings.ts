@@ -2,7 +2,7 @@ import { Alert } from 'react-native';
 
 import { getSettings, saveSettings, type Settings } from '@/api/settings';
 import { createWidget, type ChartType, type Widget, type WidgetType } from '@/glance';
-import { getToken } from '@/session';
+import { getEmail } from '@/session';
 import { createStore } from '@/store';
 
 const DEFAULTS: Settings = {
@@ -12,40 +12,38 @@ const DEFAULTS: Settings = {
   widgets: [createWidget('food', 'food', 1), createWidget('water', 'water', 1), createWidget('workout', 'workout', 1), createWidget('weight', 'weight', 1)],
 };
 
-// The server has the settings, the phone keeps a copy so that they are there at once.
 const store = createStore('settings', DEFAULTS);
 let saved = store.get();
 let changes = 0;
-// One request at a time, so that an older change can't replace a newer one.
 let queue = Promise.resolve();
 
 export const useSettings = store.useValue;
 
 export function loadSettings() {
-  const token = getToken();
+  const email = getEmail();
   const before = changes;
   queue = queue
     .then(getSettings)
     .then((settings = DEFAULTS) => {
-      if (getToken() !== token) return;
+      if (getEmail() !== email) return;
       saved = settings;
       if (changes === before) store.set(settings);
     })
-    .catch(() => {}); // the copy on the phone stays
+    .catch(() => {});
 }
 
 export function changeSettings(change: Partial<Settings>) {
-  const token = getToken();
+  const email = getEmail();
   store.set({ ...store.get(), ...change });
   changes++;
   queue = queue.then(async () => {
-    if (getToken() !== token) return;
+    if (getEmail() !== email) return;
     const settings = store.get();
     try {
       await saveSettings(settings);
       saved = settings;
     } catch (e) {
-      if (getToken() !== token) return;
+      if (getEmail() !== email) return;
       store.set(saved);
       Alert.alert('Settings not saved', (e as Error).message);
     }

@@ -8,7 +8,7 @@ import { useTextState } from '@/useTextState';
 export type InputProps = Pick<TextInputProps, 'placeholder' | 'accessibilityLabel' | 'autoFocus' | 'selectTextOnFocus' | 'secureTextEntry' | 'autoCapitalize'> & {
   value: string;
   onChangeText: (text: string) => void;
-  keyboardType?: 'email-address' | 'number-pad' | 'decimal-pad';
+  keyboardType?: 'email-address' | 'url' | 'number-pad' | 'decimal-pad';
   label?: string;
   unit?: string;
   compact?: boolean;

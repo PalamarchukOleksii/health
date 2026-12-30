@@ -1,27 +1,11 @@
-import * as SecureStore from 'expo-secure-store';
-import { useSyncExternalStore } from 'react';
+import { createStore } from '@/store';
 
-let token = SecureStore.getItem('token');
-const listeners = new Set<() => void>();
+export type Session = { email: string; accessToken: string; refreshToken: string };
 
-export const getToken = () => token;
+const store = createStore<Session | null>('session', null);
 
-// The token's middle part is base64url-encoded JSON that includes the email.
-export function getEmail(): string {
-    const payload = token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(payload)).email;
-}
+export const getSession = store.get;
+export const setSession = store.set;
 
-export function setToken(value: string | null) {
-    token = value;
-    if (value) SecureStore.setItem('token', value);
-    else SecureStore.deleteItemAsync('token');
-    listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-}
-
-export const useToken = () => useSyncExternalStore(subscribe, getToken);
+export const getEmail = () => store.get()?.email;
+export const useEmail = () => store.useValue()?.email;

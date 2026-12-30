@@ -1,6 +1,5 @@
-import { getToken, setToken } from '@/session';
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5007';
+import { getServer } from '@/server';
+import { getSession, setSession, type Session } from '@/session';
 
 type ProblemDetails = {
     title: string;
@@ -13,26 +12,54 @@ function errorMessage({ title, detail, errors }: ProblemDetails) {
     return errors ? Object.values(errors).flat().join('\n') : (detail ?? title);
 }
 
-export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-    const token = getToken();
-    const response = await fetch(`${API_URL}/api/v1${path}`, {
+const send = (path: string, method: string, body: unknown, accessToken?: string) =>
+    fetch(`${getServer()}/api/v1${path}`, {
         method,
         headers: {
             'Content-Type': 'application/json',
-            ...(token && { Authorization: `Bearer ${token}` }),
+            ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
         },
         body: JSON.stringify(body),
     });
 
-    if (response.status === 401) {
-        if (token) setToken(null);
-        throw new Error(token ? 'Please log in again.' : 'Wrong email or password.');
+function parse(text: string) {
+    try {
+        return JSON.parse(text);
+    } catch {
+        throw new Error('This address is not a Health server.');
     }
+}
 
+async function read(response: Response) {
     const text = await response.text();
-    const data = text ? JSON.parse(text) : undefined;
+    const data = text ? parse(text) : undefined;
 
     if (!response.ok) throw new Error(errorMessage(data));
 
     return data;
+}
+
+let refreshing: Promise<void> | undefined;
+
+async function refresh(session: Session) {
+    const response = await send('/auth/refresh', 'POST', { refreshToken: session.refreshToken });
+    const tokens = response.status === 401 ? null : await read(response);
+    if (getSession() === session) setSession(tokens && { ...session, ...tokens });
+}
+
+export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    const session = getSession();
+    let response = await send(path, method, body, session?.accessToken);
+
+    if (response.status === 401 && session) {
+        if (getSession() === session) await (refreshing ??= refresh(session).finally(() => (refreshing = undefined)));
+
+        const renewed = getSession();
+        if (renewed?.email !== session.email) throw new Error('Please log in again.');
+        response = await send(path, method, body, renewed.accessToken);
+    }
+
+    if (response.status === 401) throw new Error(session ? 'Please log in again.' : 'Wrong email or password.');
+
+    return read(response);
 }

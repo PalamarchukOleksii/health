@@ -3,12 +3,12 @@ import { useEffect, useLayoutEffect } from 'react';
 import { Appearance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useToken } from '@/session';
+import { useEmail } from '@/session';
 import { loadSettings, resetSettings, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 export default function RootLayout() {
-  const token = useToken();
+  const email = useEmail();
   const { header } = useStyles();
   const { theme = 'system' } = useSettings();
 
@@ -17,14 +17,14 @@ export default function RootLayout() {
   }, [theme]);
 
   useEffect(() => {
-    if (token) loadSettings();
+    if (email) loadSettings();
     else resetSettings();
-  }, [token]);
+  }, [email]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Stack screenOptions={header}>
-        <Stack.Protected guard={!!token}>
+        <Stack.Protected guard={!!email}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="goals" options={{ title: 'Goals' }} />
@@ -46,7 +46,7 @@ export default function RootLayout() {
           <Stack.Screen name="exercises" options={{ title: 'Add exercise' }} />
           <Stack.Screen name="exercise" options={{ title: 'Create exercise' }} />
         </Stack.Protected>
-        <Stack.Protected guard={!token}>
+        <Stack.Protected guard={!email}>
           <Stack.Screen name="login" options={{ title: '' }} />
           <Stack.Screen name="register" options={{ title: '' }} />
         </Stack.Protected>

@@ -5,8 +5,11 @@ import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { logout } from '@/api/auth';
 import { getHealth } from '@/api/health';
-import { getEmail, setToken } from '@/session';
+import { DeleteAccountDialog } from '@/components/DeleteAccountDialog';
+import { getServer } from '@/server';
+import { getEmail } from '@/session';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
@@ -34,6 +37,7 @@ export default function Settings() {
   const { colors, styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const [email] = useState(getEmail);
+  const [deleting, setDeleting] = useState(false);
   const { data: health, error } = useLoad(getHealth);
 
   const chevron = Platform.OS === 'ios' ? <SymbolView name="chevron.right" size={14} tintColor={colors.placeholder} /> : undefined;
@@ -53,11 +57,13 @@ export default function Settings() {
           ))}
           <FieldGroup.Section title="Account">
             <ListItem supportingText={email}>Signed in as</ListItem>
-            <ListItem supportingText={error ? 'Unreachable' : (health?.status ?? 'Loading...')}>Server</ListItem>
-            <ListItem onPress={() => setToken(null)}>Log out</ListItem>
+            <ListItem supportingText={`${getServer()}\n${error ? 'Unreachable' : (health?.status ?? 'Loading...')}`}>Server</ListItem>
+            <ListItem onPress={logout}>Log out</ListItem>
+            <ListItem onPress={() => setDeleting(true)}>Delete account</ListItem>
           </FieldGroup.Section>
         </FieldGroup>
       </Host>
+      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </View>
   );
 }

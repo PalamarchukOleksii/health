@@ -4,7 +4,7 @@ import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers';
 import { PlainInput, type InputProps } from '@/components/PlainInput';
 import { useTextState } from '@/useTextState';
 
-const KEYBOARDS = { 'email-address': 'email', 'number-pad': 'number', 'decimal-pad': 'decimal' } as const;
+const KEYBOARDS = { 'email-address': 'email', url: 'uri', 'number-pad': 'number', 'decimal-pad': 'decimal' } as const;
 const RADIUS = 10;
 
 export function Input(props: InputProps) {
@@ -40,7 +40,6 @@ function MaterialInput({ value, onChangeText, label, unit, placeholder, keyboard
             <Text>{placeholder}</Text>
           </TextField.Placeholder>
         )}
-        {/* A suffix would be hidden while the field is empty. */}
         {unit && (
           <TextField.TrailingIcon>
             <Text>{unit}</Text>
