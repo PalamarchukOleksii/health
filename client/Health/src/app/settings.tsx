@@ -1,59 +1,61 @@
-import { router } from 'expo-router';
+import { FieldGroup, Host, ListItem } from '@expo/ui';
+import { router, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getHealth } from '@/api/health';
-import { Button } from '@/components/Button';
-import { Pressable } from '@/components/Pressable';
 import { getEmail, setToken } from '@/session';
 import { useStyles } from '@/styles';
-import { useRefresh } from '@/useRefresh';
+import { useLoad } from '@/useLoad';
 
-const LINKS = [
-  { title: 'Daily goals', href: '/goals' },
-  { title: 'My foods', href: '/foods' },
-  { title: 'My exercises', href: '/my-exercises' },
-  { title: 'Quick water amounts', href: '/quick-water' },
-  { title: 'At a Glance', href: '/customize-glance' },
-  { title: 'Edit and delete', href: '/entry-actions' },
-] as const;
+const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
+  {
+    title: 'Nutrition',
+    links: [
+      { title: 'Daily goals', href: '/goals' },
+      { title: 'My foods', href: '/foods' },
+      { title: 'Quick water amounts', href: '/quick-water' },
+    ],
+  },
+  { title: 'Workouts', links: [{ title: 'My exercises', href: '/my-exercises' }] },
+  {
+    title: 'App',
+    links: [
+      { title: 'At a Glance', href: '/customize-glance' },
+      { title: 'Edit and delete', href: '/entry-actions' },
+    ],
+  },
+];
 
 export default function Settings() {
   const { colors, styles } = useStyles();
+  const { bottom } = useSafeAreaInsets();
   const [email] = useState(getEmail);
-  const [status, setStatus] = useState('Loading...');
+  const { data: health, error } = useLoad(getHealth);
 
-  const load = useCallback(
-    () =>
-      getHealth()
-        .then((health) => setStatus(health.status))
-        .catch(() => setStatus('Unreachable')),
-    [],
-  );
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const refresh = useRefresh(load);
+  // Android lists have no chevrons.
+  const chevron = Platform.OS === 'ios' ? <SymbolView name="chevron.right" size={14} tintColor={colors.placeholder} /> : undefined;
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} refreshControl={<RefreshControl {...refresh} />}>
-      <View style={styles.card}>
-        <Text style={styles.text}>Signed in as {email}</Text>
-      </View>
-      {LINKS.map(({ title, href }) => (
-        <Pressable key={href} style={[styles.card, styles.row]} accessibilityRole="button" onPress={() => router.push(href)}>
-          <Text style={styles.text}>{title}</Text>
-          <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={colors.placeholder} />
-        </Pressable>
-      ))}
-      <View style={[styles.card, styles.row]}>
-        <Text style={styles.text}>Server</Text>
-        <Text style={styles.text}>{status}</Text>
-      </View>
-      <Button label="Log out" onPress={() => setToken(null)} />
-    </ScrollView>
+    <Host style={[styles.page, Platform.OS === 'android' && { paddingBottom: bottom }]}>
+      <FieldGroup>
+        {GROUPS.map(({ title, links }) => (
+          <FieldGroup.Section key={title} title={title}>
+            {links.map((link) => (
+              <ListItem key={link.title} trailing={chevron} onPress={() => router.push(link.href)}>
+                {link.title}
+              </ListItem>
+            ))}
+          </FieldGroup.Section>
+        ))}
+        <FieldGroup.Section title="Account">
+          <ListItem supportingText={email}>Signed in as</ListItem>
+          <ListItem supportingText={error ? 'Unreachable' : (health?.status ?? 'Loading...')}>Server</ListItem>
+          <ListItem onPress={() => setToken(null)}>Log out</ListItem>
+        </FieldGroup.Section>
+      </FieldGroup>
+    </Host>
   );
 }
