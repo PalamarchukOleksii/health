@@ -18,7 +18,7 @@ const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
     title: 'Nutrition',
     links: [
       { title: 'Goals', href: '/goals' },
-      { title: 'My foods', href: '/foods' },
+      { title: 'My foods and recipes', href: '/foods' },
       { title: 'Quick water amounts', href: '/quick-water' },
     ],
   },

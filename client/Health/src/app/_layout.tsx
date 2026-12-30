@@ -28,7 +28,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="goals" options={{ title: 'Goals' }} />
-          <Stack.Screen name="foods" options={{ title: 'My foods' }} />
+          <Stack.Screen name="foods" options={{ title: 'My foods and recipes' }} />
           <Stack.Screen name="my-exercises" options={{ title: 'My exercises' }} />
           <Stack.Screen name="quick-water" options={{ title: 'Quick water amounts' }} />
           <Stack.Screen name="customize-glance" options={{ title: 'Customize At a Glance' }} />
