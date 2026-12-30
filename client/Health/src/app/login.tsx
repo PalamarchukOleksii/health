@@ -1,15 +1,13 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 
 import { login } from '@/api/auth';
 import { AuthForm } from '@/components/AuthForm';
-import { useStyles } from '@/styles';
+import { Button } from '@/components/Button';
 
 export default function Login() {
-    const { styles } = useStyles();
-
     return (
         <AuthForm title="Log in" onSubmit={login}>
-            <Link href="/register" style={styles.link}>Create an account</Link>
+            <Button variant="text" label="Create an account" onPress={() => router.push('/register')} />
         </AuthForm>
     );
 }

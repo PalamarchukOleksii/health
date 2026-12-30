@@ -63,7 +63,7 @@ export function WorkoutExercise({ workoutId, exerciseId, name, sets, actions, on
         />
       ))}
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <Button label="+ Add set" outlined onPress={add} />
+      <Button label="+ Add set" variant="outlined" onPress={add} />
     </View>
   );
 }

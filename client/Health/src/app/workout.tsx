@@ -99,11 +99,9 @@ export default function WorkoutScreen() {
           })}
           <Button label="Add exercise" onPress={() => router.push({ pathname: '/exercises', params: { workoutId: id } })} />
           {!workout.finishedAtUtc && (
-            <Button label="Finish workout" outlined onPress={() => leave(finishWorkout(id))} />
+            <Button label="Finish workout" variant="outlined" onPress={() => leave(finishWorkout(id))} />
           )}
-          <Pressable accessibilityRole="button" onPress={confirmDelete}>
-            <Text style={[styles.link, { color: colors.error }]}>Delete workout</Text>
-          </Pressable>
+          <Button variant="text" destructive label="Delete workout" onPress={confirmDelete} />
         </>
       )}
     </ScrollView>

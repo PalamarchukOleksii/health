@@ -36,7 +36,6 @@ export default function Diary() {
 
   return (
     <DayScreen
-      title="Food Diary"
       icon={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }}
       total={total.calories}
       goal={getCalorieGoal(goals)}

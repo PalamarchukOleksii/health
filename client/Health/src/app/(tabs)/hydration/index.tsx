@@ -8,7 +8,6 @@ import { Button } from '@/components/Button';
 import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
 import { Input } from '@/components/Input';
-import { Pressable } from '@/components/Pressable';
 import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
@@ -34,18 +33,16 @@ export default function Hydration() {
   };
 
   return (
-    <DayScreen title="Hydration" icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={total} goal={goal} unit="ml" daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
+    <DayScreen icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={total} goal={goal} unit="ml" daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
       {daysAgo === 0 && (
         <>
-          <View style={[styles.row, { flexWrap: 'wrap' }]}>
+          <View style={styles.chips}>
             {quickWaterMl.map((ml) => (
-              <Pressable key={ml} style={[styles.chip, { flexBasis: '28%' }]} accessibilityRole="button" onPress={() => run(trackWater(ml))}>
-                <Text style={styles.chipText}>+{ml} ml</Text>
-              </Pressable>
+              <Button key={ml} compact variant="outlined" label={`+${ml} ml`} onPress={() => run(trackWater(ml))} />
             ))}
           </View>
           <View style={styles.row}>
-            <Input style={{ flex: 1 }} unit="ml" placeholder="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
+            <Input style={{ flex: 1 }} unit="ml" label="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
             <Button label="Add" compact onPress={() => run(trackWater(Number(amount)), () => setAmount(''))} />
           </View>
         </>

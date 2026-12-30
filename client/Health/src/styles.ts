@@ -57,23 +57,29 @@ function createStyles(_scheme: ColorSchemeName | null) {
     circleTrack: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderColor: colors.onHighlight, opacity: 0.2 },
     circleHalf: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
     card: { padding: 16, backgroundColor: colors.surface, borderRadius: 12 },
-    input: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, backgroundColor: colors.field, borderRadius: 10 },
-    inputText: { flex: 1, minWidth: 0, paddingVertical: 14, paddingHorizontal: 0, fontSize: 16, color: colors.text },
-    inputCompact: { width: 60, paddingHorizontal: 4 },
-    inputTextCompact: { paddingVertical: 8, textAlign: 'center' },
+    input: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, backgroundColor: colors.field, borderRadius: 10 },
+    inputCompact: { width: 60, paddingHorizontal: 4, paddingVertical: 8 },
     swipeAction: { width: 80, margin: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
     set: { padding: 8, gap: 4, backgroundColor: colors.background, borderRadius: 12 },
     setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     setType: { width: 56 },
     setFailure: { flex: 1, textAlign: 'center', alignItems: 'center' },
     setLabel: { width: 60, textAlign: 'center' },
-    chip: { flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.surface, borderRadius: 10 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chipText: { fontSize: 16, fontWeight: '600', color: colors.primary },
-    link: { padding: 8, fontSize: 16, textAlign: 'center', color: colors.primary },
     error: { fontSize: 14, color: colors.error },
   });
 
-  return { colors, styles };
+  const header = {
+    headerStyle: { backgroundColor: colors.background },
+    headerTintColor: colors.primary,
+    headerTitleStyle: { color: colors.text },
+    headerShadowVisible: false,
+    contentStyle: { backgroundColor: colors.background },
+  };
+  const searchBar = { hideWhenScrolling: false, textColor: colors.text, hintTextColor: colors.placeholder, headerIconColor: colors.primary };
+
+  return { colors, styles, header, searchBar };
 }
 
 export const useStyles = () => createStyles(useColorScheme());

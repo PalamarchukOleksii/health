@@ -7,7 +7,7 @@ export default function TabLayout() {
 
   return (
     <NativeTabs tintColor={colors.primary}>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(glance)">
         <NativeTabs.Trigger.Label>At a Glance</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" md="dashboard" />
       </NativeTabs.Trigger>

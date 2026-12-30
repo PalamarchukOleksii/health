@@ -2,6 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
 import { Pressable } from '@/components/Pressable';
 import { WidgetSettings } from '@/components/WidgetSettings';
 import { WIDGET_TYPES, type WidgetType } from '@/glance';
@@ -38,11 +39,9 @@ export default function CustomizeGlance() {
         ))}
       </View>
       <Text style={styles.muted}>Add a widget</Text>
-      <View style={[styles.row, { gap: 8 }]}>
+      <View style={styles.chips}>
         {(Object.keys(WIDGET_TYPES) as WidgetType[]).map((type) => (
-          <Pressable key={type} style={styles.chip} accessibilityRole="button" onPress={() => addWidget(type)}>
-            <Text style={styles.chipText}>+ {WIDGET_TYPES[type].title}</Text>
-          </Pressable>
+          <Button key={type} compact variant="outlined" label={`+ ${WIDGET_TYPES[type].title}`} onPress={() => addWidget(type)} />
         ))}
       </View>
     </ScrollView>

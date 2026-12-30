@@ -18,7 +18,7 @@ export function Dialog({ title, error, onSave, onClose, children }: Props) {
         {children}
         {!!error && <Text style={styles.error}>{error}</Text>}
         <View style={styles.row}>
-          <Button label="Cancel" outlined style={{ flex: 1 }} onPress={() => sheet.current?.close()} />
+          <Button label="Cancel" variant="outlined" style={{ flex: 1 }} onPress={() => sheet.current?.close()} />
           <Button label="Save" style={{ flex: 1 }} onPress={onSave} />
         </View>
       </View>

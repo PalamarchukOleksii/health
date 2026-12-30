@@ -2,7 +2,7 @@ import { FieldGroup, Host, ListItem } from '@expo/ui';
 import { router, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getHealth } from '@/api/health';
@@ -39,23 +39,25 @@ export default function Settings() {
   const chevron = Platform.OS === 'ios' ? <SymbolView name="chevron.right" size={14} tintColor={colors.placeholder} /> : undefined;
 
   return (
-    <Host style={[styles.page, Platform.OS === 'android' && { paddingBottom: bottom }]}>
-      <FieldGroup>
-        {GROUPS.map(({ title, links }) => (
-          <FieldGroup.Section key={title} title={title}>
-            {links.map((link) => (
-              <ListItem key={link.title} trailing={chevron} onPress={() => router.push(link.href)}>
-                {link.title}
-              </ListItem>
-            ))}
+    <View style={[styles.page, Platform.OS === 'android' && { paddingBottom: bottom }]}>
+      <Host style={{ flex: 1 }}>
+        <FieldGroup>
+          {GROUPS.map(({ title, links }) => (
+            <FieldGroup.Section key={title} title={title}>
+              {links.map((link) => (
+                <ListItem key={link.title} trailing={chevron} onPress={() => router.push(link.href)}>
+                  {link.title}
+                </ListItem>
+              ))}
+            </FieldGroup.Section>
+          ))}
+          <FieldGroup.Section title="Account">
+            <ListItem supportingText={email}>Signed in as</ListItem>
+            <ListItem supportingText={error ? 'Unreachable' : (health?.status ?? 'Loading...')}>Server</ListItem>
+            <ListItem onPress={() => setToken(null)}>Log out</ListItem>
           </FieldGroup.Section>
-        ))}
-        <FieldGroup.Section title="Account">
-          <ListItem supportingText={email}>Signed in as</ListItem>
-          <ListItem supportingText={error ? 'Unreachable' : (health?.status ?? 'Loading...')}>Server</ListItem>
-          <ListItem onPress={() => setToken(null)}>Log out</ListItem>
-        </FieldGroup.Section>
-      </FieldGroup>
-    </Host>
+        </FieldGroup>
+      </Host>
+    </View>
   );
 }

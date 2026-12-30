@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 
 import { formatCalories, getFoodIntake, trackQuickFood, updateQuickFood } from '@/api/diary';
 import { goalCalories, NUTRIENTS } from '@/api/goals';
@@ -45,15 +45,9 @@ export default function QuickFoodForm() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <View style={styles.field}>
-        <Text style={styles.muted}>Name, optional</Text>
-        <Input accessibilityLabel="Name" placeholder="Quick entry" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
-      </View>
+      <Input label="Name, optional" placeholder="Quick entry" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
       {NUTRIENTS.map(({ key, label }) => (
-        <View key={key} style={styles.field}>
-          <Text style={styles.muted}>{label} in the whole meal</Text>
-          <Input unit="g" accessibilityLabel={`${label} in grams`} value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
-        </View>
+        <Input key={key} label={`${label} in the whole meal`} unit="g" value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
       ))}
       <Text style={styles.text}>Total: {formatCalories({ calories: calories || 0 })}</Text>
       {!!error && <Text style={styles.error}>{error}</Text>}

@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 
 import { deleteGoals, getGoals, goalCalories, goalGrams, goalPercents, NUTRIENTS, setGoals, type NutrientGoals } from '@/api/goals';
 import { Button } from '@/components/Button';
 import { Choice } from '@/components/Choice';
 import { Input } from '@/components/Input';
-import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 
 const NO_NUTRIENTS: NutrientGoals = { proteinGrams: null, carbohydratesGrams: null, fatGrams: null };
@@ -15,7 +14,7 @@ const toText = (goal: number | null) => String(goal ?? '');
 const toGoal = (text: string) => (text.trim() ? Number(text) : null);
 
 export default function GoalsForm() {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const [water, setWater] = useState<number | null>(null);
   const [grams, setGrams] = useState(NO_NUTRIENTS);
   const [byPercent, setByPercent] = useState(false);
@@ -71,10 +70,7 @@ export default function GoalsForm() {
   };
 
   const input = (key: string, label: string, unit: string, value: number | null, onChange: (value: number | null) => void) => (
-    <View key={key} style={styles.field}>
-      <Text style={styles.muted}>{label}</Text>
-      <Input unit={unit} accessibilityLabel={label} value={toText(value)} onChangeText={(text) => onChange(toGoal(text.replace(/\D/g, '')))} keyboardType="number-pad" />
-    </View>
+    <Input key={key} label={label} unit={unit} value={toText(value)} onChangeText={(text) => onChange(toGoal(text))} keyboardType="number-pad" />
   );
 
   return (
@@ -99,9 +95,7 @@ export default function GoalsForm() {
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Button label="Save" onPress={save} />
       {hasGoals && (
-        <Pressable accessibilityRole="button" onPress={() => leave(deleteGoals())}>
-          <Text style={[styles.link, { color: colors.error }]}>Remove all goals</Text>
-        </Pressable>
+        <Button variant="text" destructive label="Remove all goals" onPress={() => leave(deleteGoals())} />
       )}
     </ScrollView>
   );

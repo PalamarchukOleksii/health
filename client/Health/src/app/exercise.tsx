@@ -22,10 +22,7 @@ export default function ExerciseForm() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled">
-      <View style={styles.field}>
-        <Text style={styles.muted}>Name</Text>
-        <Input accessibilityLabel="Name" value={name} onChangeText={setName} />
-      </View>
+      <Input label="Name" value={name} onChangeText={setName} />
       <View style={styles.row}>
         <Dropdown label="Muscle" options={MUSCLES} value={muscle} onChange={setMuscle} />
         <Dropdown label="Equipment" options={EQUIPMENT} value={equipment} onChange={setEquipment} />

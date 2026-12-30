@@ -21,7 +21,7 @@ export function AmountDialog({ title, unit, initial, details, error, onSave, onC
 
   return (
     <Dialog title={title} error={error} onSave={() => onSave(Number(amount))} onClose={onClose}>
-      <Input unit={unit} accessibilityLabel={`Amount in ${unit}`} value={amount} onChangeText={setAmount} keyboardType="number-pad" autoFocus />
+      <Input unit={unit} label="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" autoFocus />
       {details && <Text style={styles.muted}>{details(Number(amount) || 0)}</Text>}
     </Dialog>
   );

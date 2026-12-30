@@ -22,8 +22,8 @@ export function AuthForm({ title, onSubmit, children }: Props) {
     return (
         <View style={styles.screen}>
             <Text style={styles.title}>{title}</Text>
-            <Input placeholder="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-            <Input placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
+            <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+            <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
             {!!error && <Text style={styles.error}>{error}</Text>}
             <Button label={title} onPress={submit} />
             {children}

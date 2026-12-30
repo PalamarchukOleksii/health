@@ -10,7 +10,6 @@ import { dayLabel } from '@/day';
 import { useStyles } from '@/styles';
 
 type Props = {
-  title: string;
   icon: SymbolViewProps['name'];
   total: number;
   goal?: number | null;
@@ -22,7 +21,7 @@ type Props = {
   children: ReactNode;
 };
 
-export function DayScreen({ title, icon, total, goal, unit, summary, daysAgo, goTo, refresh, children }: Props) {
+export function DayScreen({ icon, total, goal, unit, summary, daysAgo, goTo, refresh, children }: Props) {
   const { colors, styles } = useStyles();
 
   const swipe = usePanGesture({
@@ -37,7 +36,7 @@ export function DayScreen({ title, icon, total, goal, unit, summary, daysAgo, go
   });
 
   return (
-    <TabScreen title={title} {...refresh}>
+    <TabScreen {...refresh}>
       <GestureDetector gesture={swipe}>
         <View style={{ flexGrow: 1, gap: 16 }}>
           <View style={styles.hero}>

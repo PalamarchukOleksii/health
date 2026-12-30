@@ -8,7 +8,7 @@ import { useStyles } from '@/styles';
 
 export default function RootLayout() {
   const token = useToken();
-  const { colors } = useStyles();
+  const { header } = useStyles();
 
   useEffect(() => {
     if (token) loadSettings();
@@ -17,14 +17,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.primary,
-          headerTitleStyle: { color: colors.text },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}>
+      <Stack screenOptions={header}>
         <Stack.Protected guard={!!token}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />

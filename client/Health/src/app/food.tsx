@@ -53,22 +53,13 @@ export default function FoodForm() {
   return (
     <>
       <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <View style={styles.field}>
-          <Text style={styles.muted}>Name</Text>
-          <Input accessibilityLabel="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
-        </View>
-        <View style={styles.field}>
-          <Text style={styles.muted}>Barcode, optional</Text>
-          <View style={styles.row}>
-            <Input style={{ flex: 1 }} accessibilityLabel="Barcode" value={form.barcode} onChangeText={(text) => setForm({ ...form, barcode: text.replace(/\D/g, '') })} keyboardType="number-pad" />
-            <Button label="Scan" compact onPress={() => setScanning(true)} />
-          </View>
+        <Input label="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
+        <View style={styles.row}>
+          <Input style={{ flex: 1 }} label="Barcode, optional" value={form.barcode} onChangeText={(barcode) => setForm({ ...form, barcode })} keyboardType="number-pad" />
+          <Button label="Scan" compact onPress={() => setScanning(true)} />
         </View>
         {NUTRIENTS.map(({ key, label }) => (
-          <View key={key} style={styles.field}>
-            <Text style={styles.muted}>{label} per 100 g</Text>
-            <Input unit="g" accessibilityLabel={`${label}, grams per 100 grams`} value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
-          </View>
+          <Input key={key} label={`${label} per 100 g`} unit="g" value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
         ))}
         {!!error && <Text style={styles.error}>{error}</Text>}
         <Button label="Save" onPress={save} />

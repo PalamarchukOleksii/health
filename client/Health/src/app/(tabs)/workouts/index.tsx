@@ -32,7 +32,7 @@ export default function Workouts() {
       .catch((e: Error) => setError(e.message));
 
   return (
-    <TabScreen title="Workout" {...refresh}>
+    <TabScreen {...refresh}>
       {data && (
         <View style={styles.hero}>
           <View style={styles.row}>
