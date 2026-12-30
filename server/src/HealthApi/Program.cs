@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using HealthApi;
 using HealthApi.Common;
 using HealthApi.Data;
+using HealthApi.Data.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,9 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
   ?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection.");
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<AppDbContext>(options => options
+  .UseNpgsql(connectionString)
+  .UseSeeding((db, _) => DatabaseSeed.Run(db)));
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddSingleton<JwtTokenService>();
@@ -115,4 +118,4 @@ app.UseAuthorization();
 
 app.MapRoutes("/api/v1");
 
-app.Run();
+app.Run();
