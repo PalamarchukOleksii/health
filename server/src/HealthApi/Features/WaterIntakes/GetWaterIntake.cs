@@ -15,7 +15,7 @@ public static class GetWaterIntake
         var entry = await db.WaterIntakes
             .AsNoTracking()
             .Where(w => w.Id == id && w.UserId == user.UserId)
-            .Select(w => new { w.Id, w.AmountMl, w.RecordedAtUtc })
+            .Select(w => new { w.Id, w.AmountMl, w.Drink, w.HydrationPercent, w.RecordedAtUtc })
             .FirstOrDefaultAsync(ct);
 
         return entry is null

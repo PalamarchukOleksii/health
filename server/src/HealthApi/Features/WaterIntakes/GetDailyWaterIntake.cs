@@ -19,12 +19,12 @@ public static class GetDailyWaterIntake
         var entries = await db.WaterIntakes
             .Where(WaterIntake.RecordedOn(date, timeZone, days))
             .Where(w => w.UserId == user.UserId)
-            .Select(w => new { w.AmountMl, w.RecordedAtUtc })
+            .Select(w => new { HydrationMl = w.AmountMl * w.HydrationPercent / 100m, w.RecordedAtUtc })
             .ToListAsync(ct);
 
         return Results.Ok(entries
             .GroupBy(e => timeZone.DateOf(e.RecordedAtUtc))
             .OrderBy(day => day.Key)
-            .Select(day => new { Date = day.Key, AmountMl = day.Sum(e => e.AmountMl) }));
+            .Select(day => new { Date = day.Key, AmountMl = decimal.Round(day.Sum(e => e.HydrationMl)) }));
     }
 }

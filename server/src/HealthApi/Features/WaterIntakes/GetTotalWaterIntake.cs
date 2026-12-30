@@ -19,12 +19,12 @@ public static class GetTotalWaterIntake
         var entries = await db.WaterIntakes
             .Where(WaterIntake.RecordedOn(date, timeZone, days ?? 1))
             .Where(w => w.UserId == user.UserId)
-            .Select(w => new { w.AmountMl, w.RecordedAtUtc })
+            .Select(w => new { HydrationMl = w.AmountMl * w.HydrationPercent / 100m, w.RecordedAtUtc })
             .ToListAsync(ct);
 
         return Results.Ok(new
         {
-            AmountMl = entries.Sum(e => e.AmountMl),
+            AmountMl = decimal.Round(entries.Sum(e => e.HydrationMl)),
             DaysLogged = entries.Select(e => timeZone.DateOf(e.RecordedAtUtc)).Distinct().Count()
         });
     }

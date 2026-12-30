@@ -7,6 +7,9 @@ public class WaterIntake
 {
     public Guid Id { get; set; }
     public int AmountMl { get; set; }
+    public required string Drink { get; set; }
+    // How much of the drink counts as water.
+    public int HydrationPercent { get; set; }
     public DateTimeOffset RecordedAtUtc { get; set; }
 
     public Guid UserId { get; set; }

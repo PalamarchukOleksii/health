@@ -19,7 +19,7 @@ public static class GetWaterIntakes
             .Where(WaterIntake.RecordedOn(date, timeZone))
             .Where(w => w.UserId == user.UserId)
             .OrderByDescending(w => w.RecordedAtUtc)
-            .Select(w => new { w.Id, w.AmountMl, w.RecordedAtUtc })
+            .Select(w => new { w.Id, w.AmountMl, w.Drink, w.HydrationPercent, w.RecordedAtUtc })
             .ToListAsync(ct);
 
         return Results.Ok(entries);
