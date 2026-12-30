@@ -13,6 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddKeyPerFile("/secrets", optional: true);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
   ?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection.");
@@ -59,6 +60,9 @@ builder.Services.AddRateLimiter(options =>
   options.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
     ctx.Connection.RemoteIpAddress?.ToString() ?? "",
     _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+  options.AddPolicy("label", ctx => RateLimitPartition.GetFixedWindowLimiter(
+    ctx.User.FindFirst("sub")?.Value ?? "",
+    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 });
 
 builder.Services.AddOpenApi(options =>
@@ -98,6 +102,9 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+  scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+
 if (app.Environment.IsDevelopment())
 {
   app.MapOpenApi();
@@ -114,9 +121,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapRoutes("/api/v1");
 
