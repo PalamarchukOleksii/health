@@ -38,8 +38,9 @@ services:
     image: docker.io/library/postgres:18
     restart: unless-stopped
     init: true
-    entrypoint: ["bash", "-c", "while bash /deploy/backup.sh; do sleep 1d; done; exit 1"]
+    entrypoint: ["bash", "/deploy/daily-backup.sh"]
     volumes:
+      - /etc/localtime:/etc/localtime:ro
       - ./deploy:/deploy:ro,z
       - ./backups:/backups:z
       - secrets:/secrets:ro

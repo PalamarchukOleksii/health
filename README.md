@@ -40,7 +40,7 @@ The database is updated when the server starts.
 
 ## Backups
 
-A backup is saved to the `backups` folder every day and kept for two weeks. Copy the folder to another device from time to time. To save one now:
+A backup is saved to the `backups` folder every day at 03:00 and kept for two weeks. If the computer is off at that time, the backup is made when it is next on. Nothing is saved until there is a user. Copy the folder to another device from time to time. To save one now:
 
 ```bash
 docker compose exec backup bash /deploy/backup.sh
