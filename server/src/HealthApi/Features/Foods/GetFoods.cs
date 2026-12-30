@@ -14,6 +14,30 @@ public static class GetFoods
             .Where(Food.VisibleTo(user.UserId))
             .ToListAsync(ct);
 
-        return Results.Ok(foods);
+        var favorites = await db.FavoriteFoods
+            .Where(f => f.UserId == user.UserId)
+            .Select(f => f.FoodId)
+            .ToHashSetAsync(ct);
+
+        var lastLogged = await db.FoodIntakes
+            .Where(f => f.UserId == user.UserId && f.FoodId != null)
+            .GroupBy(f => f.FoodId!.Value)
+            .Select(g => new { FoodId = g.Key, AtUtc = g.Max(f => f.RecordedAtUtc) })
+            .ToDictionaryAsync(f => f.FoodId, f => (DateTimeOffset?)f.AtUtc, ct);
+
+        return Results.Ok(foods.Select(f => new
+        {
+            f.Id,
+            f.UserId,
+            f.Name,
+            f.Barcode,
+            f.ProteinGramsPerGram,
+            f.CarbohydratesGramsPerGram,
+            f.FatGramsPerGram,
+            f.AlcoholGramsPerGram,
+            f.CaloriesPerGram,
+            IsFavorite = favorites.Contains(f.Id),
+            LastLoggedAtUtc = lastLogged.GetValueOrDefault(f.Id)
+        }));
     }
 }

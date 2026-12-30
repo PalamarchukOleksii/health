@@ -18,9 +18,15 @@ public record UserTimeZone(TimeZoneInfo Zone)
 
     public DateOnly DateOf(DateTimeOffset time) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, Zone).DateTime);
 
-    private DateTimeOffset StartUtc(DateOnly day)
+    // The same time of day on another day.
+    public DateTimeOffset MoveTo(DateOnly day, DateTimeOffset time) =>
+        ToUtc(day, TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, Zone).DateTime));
+
+    private DateTimeOffset StartUtc(DateOnly day) => ToUtc(day, TimeOnly.MinValue);
+
+    private DateTimeOffset ToUtc(DateOnly day, TimeOnly time)
     {
-        var midnight = day.ToDateTime(TimeOnly.MinValue);
-        return new DateTimeOffset(midnight, Zone.GetUtcOffset(midnight)).ToUniversalTime();
+        var local = day.ToDateTime(time);
+        return new DateTimeOffset(local, Zone.GetUtcOffset(local)).ToUniversalTime();
     }
 }

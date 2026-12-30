@@ -78,6 +78,8 @@ public static class Routes
         foods.MapPost("", CreateFood.Handle);
         foods.MapPut("/{id:guid}", UpdateFood.Handle);
         foods.MapDelete("/{id:guid}", DeleteFood.Handle);
+        foods.MapPut("/{id:guid}/favorite", AddFavoriteFood.Handle);
+        foods.MapDelete("/{id:guid}/favorite", RemoveFavoriteFood.Handle);
     }
 
     private static void MapFoodIntakeRoutes(this IEndpointRouteBuilder group)
@@ -90,6 +92,7 @@ public static class Routes
         foodIntakes.MapGet("/{id:guid}", GetFoodIntake.Handle);
         foodIntakes.MapPost("", TrackFoodIntake.Handle);
         foodIntakes.MapPost("/quick", TrackQuickFoodIntake.Handle);
+        foodIntakes.MapPost("/copy", CopyFoodIntakes.Handle);
         foodIntakes.MapPut("/quick/{id:guid}", UpdateQuickFoodIntake.Handle);
         foodIntakes.MapPut("/{id:guid}", UpdateFoodIntake.Handle);
         foodIntakes.MapDelete("/{id:guid}", DeleteFoodIntake.Handle);

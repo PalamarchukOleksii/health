@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230101309_AddUserSettings";
+    public override string LastMigrationId => "20261230103534_AddFavoriteFoods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -76,6 +76,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("Exercises");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.FavoriteFood", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("FoodId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("UserId", "FoodId");
+
+                b.HasIndex("FoodId");
+
+                b.ToTable("FavoriteFoods");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Food", b =>
@@ -314,6 +329,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("HealthApi.Data.Models.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.FavoriteFood", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.Food", "Food")
+                    .WithMany()
+                    .HasForeignKey("FoodId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Food");
 
                 b.Navigation("User");
             });

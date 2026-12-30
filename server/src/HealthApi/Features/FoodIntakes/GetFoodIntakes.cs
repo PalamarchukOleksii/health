@@ -24,6 +24,11 @@ public static class GetFoodIntakes
             .OrderByDescending(f => f.RecordedAtUtc)
             .ToListAsync(ct);
 
+        var favorites = await db.FavoriteFoods
+            .Where(f => f.UserId == user.UserId)
+            .Select(f => f.FoodId)
+            .ToHashSetAsync(ct);
+
         return Results.Ok(entries.Select(f => new
         {
             f.Id,
@@ -35,7 +40,8 @@ public static class GetFoodIntakes
             f.ProteinGrams,
             f.CarbohydratesGrams,
             f.FatGrams,
-            f.RecordedAtUtc
+            f.RecordedAtUtc,
+            IsFavorite = f.FoodId.HasValue && favorites.Contains(f.FoodId.Value)
         }));
     }
 }

@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WaterIntake> WaterIntakes => Set<WaterIntake>();
     public DbSet<FoodIntake> FoodIntakes => Set<FoodIntake>();
     public DbSet<Food> Foods => Set<Food>();
+    public DbSet<FavoriteFood> FavoriteFoods => Set<FavoriteFood>();
     public DbSet<Exercise> Exercises => Set<Exercise>();
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
@@ -43,6 +44,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Food>()
             .HasIndex(f => new { f.UserId, f.Barcode })
             .IsUnique();
+
+        modelBuilder.Entity<FavoriteFood>()
+            .HasKey(f => new { f.UserId, f.FoodId });
 
         modelBuilder.Entity<FoodIntake>()
             .HasOne(f => f.Food)
