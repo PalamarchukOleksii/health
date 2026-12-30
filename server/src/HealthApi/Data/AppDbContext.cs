@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
     public DbSet<DailyGoals> DailyGoals => Set<DailyGoals>();
+    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +28,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .HasOne(g => g.User)
             .WithOne()
             .HasForeignKey<DailyGoals>(g => g.UserId);
+
+        modelBuilder.Entity<UserSettings>()
+            .HasKey(s => s.UserId);
+
+        modelBuilder.Entity<UserSettings>()
+            .HasOne(s => s.User)
+            .WithOne()
+            .HasForeignKey<UserSettings>(s => s.UserId);
+
+        modelBuilder.Entity<UserSettings>()
+            .ComplexCollection(s => s.Widgets, widgets => widgets.ToJson());
 
         modelBuilder.Entity<Food>()
             .HasIndex(f => new { f.UserId, f.Barcode })
