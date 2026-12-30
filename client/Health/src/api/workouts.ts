@@ -1,6 +1,9 @@
 import { request } from '@/api/client';
 
-export type SetInput = { reps: number; weightKg: number };
+// The position is the number the API uses for the type.
+export const SET_TYPES = ['Regular', 'Warm-up', 'Drop set'];
+
+export type SetInput = { reps: number; weightKg: number; type: number; toFailure: boolean };
 export type WorkoutSet = SetInput & { id: string; exerciseId: string; exerciseName: string };
 export type Workout = { id: string; startedAtUtc: string; finishedAtUtc: string | null };
 
@@ -10,6 +13,7 @@ export const startWorkout = () => request<Workout>('/workouts', 'POST');
 export const finishWorkout = (id: string) => request(`/workouts/${id}/finish`, 'POST');
 export const deleteWorkout = (id: string) => request(`/workouts/${id}`, 'DELETE');
 
+export const getPreviousSets = (workoutId: string, exerciseId: string) => request<SetInput[]>(`/workouts/${workoutId}/exercises/${exerciseId}/previous-sets`);
 export const addSet = (workoutId: string, exerciseId: string, set: SetInput) => request(`/workouts/${workoutId}/sets`, 'POST', { exerciseId, ...set });
 export const updateSet = (workoutId: string, id: string, set: SetInput) => request(`/workouts/${workoutId}/sets/${id}`, 'PUT', set);
 export const deleteSet = (workoutId: string, id: string) => request(`/workouts/${workoutId}/sets/${id}`, 'DELETE');

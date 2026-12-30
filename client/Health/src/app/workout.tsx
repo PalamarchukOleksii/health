@@ -1,27 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { clearExercises, removeExercise, setExercises, useAddedExercises } from '@/addedExercises';
-import { addSet, deleteSet, deleteWorkout, finishWorkout, getWorkout, updateSet, workoutDate, workoutDuration, workoutTime, type SetInput } from '@/api/workouts';
-import { EntryRow } from '@/components/EntryRow';
-import { SetDialog } from '@/components/SetDialog';
+import { deleteWorkout, finishWorkout, getWorkout, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { WorkoutExercise } from '@/components/WorkoutExercise';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 import { useNow } from '@/useNow';
-
-type Editing = { exerciseId: string; exerciseName: string; setId?: string; initial?: SetInput };
 
 export default function WorkoutScreen() {
   const { colors, styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: workout, error, setError, run, refresh } = useLoad(useCallback(() => getWorkout(id), [id]));
+  const { data: workout, error, setError, load, refresh } = useLoad(useCallback(() => getWorkout(id), [id]));
   const now = useNow();
   const added = useAddedExercises().filter((exercise) => exercise.workoutId === id);
-  const [editing, setEditing] = useState<Editing>();
 
   const sets = workout?.sets ?? [];
   const totals = [
@@ -40,16 +36,6 @@ export default function WorkoutScreen() {
     setExercises(id, moved);
   };
 
-  const show = (value?: Editing) => {
-    setEditing(value);
-    setError('');
-  };
-
-  const save = (values: SetInput) => {
-    if (!editing) return;
-    run(editing.setId ? updateSet(id, editing.setId, values) : addSet(id, editing.exerciseId, values), () => show());
-  };
-
   const leave = (action: Promise<unknown>) =>
     action
       .then(() => {
@@ -65,8 +51,8 @@ export default function WorkoutScreen() {
     ]);
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.pageContent, { paddingBottom: 16 + bottom }]} refreshControl={<RefreshControl {...refresh} />}>
-      {!!error && !editing && <Text style={styles.error}>{error}</Text>}
+    <ScrollView style={styles.page} contentContainerStyle={[styles.pageContent, { paddingBottom: 16 + bottom }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets refreshControl={<RefreshControl {...refresh} />}>
+      {!!error && <Text style={styles.error}>{error}</Text>}
       {workout && (
         <>
           <View>
@@ -89,39 +75,33 @@ export default function WorkoutScreen() {
           {exercises.map(({ exerciseId, exerciseName }, position) => {
             const exerciseSets = sets.filter((set) => set.exerciseId === exerciseId);
             return (
-              <View key={exerciseId} style={styles.list}>
-                <View style={styles.row}>
-                  <Text style={[styles.heading, { flex: 1 }]}>{exerciseName}</Text>
-                  {exerciseSets.length === 0 && (
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${exerciseName}`} hitSlop={8} onPress={() => removeExercise(id, exerciseId)}>
-                      <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={colors.placeholder} />
-                    </Pressable>
-                  )}
-                  {!workout.finishedAtUtc && position > 0 && (
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Move ${exerciseName} up`} hitSlop={8} onPress={() => move(position, position - 1)}>
-                      <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={colors.placeholder} />
-                    </Pressable>
-                  )}
-                  {!workout.finishedAtUtc && position < exercises.length - 1 && (
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Move ${exerciseName} down`} hitSlop={8} onPress={() => move(position, position + 1)}>
-                      <SymbolView name={{ ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' }} tintColor={colors.placeholder} />
-                    </Pressable>
-                  )}
-                  {/* A new set starts with the values of the previous one. */}
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Add set of ${exerciseName}`} hitSlop={8} onPress={() => show({ exerciseId, exerciseName, initial: exerciseSets.at(-1) })}>
-                    <SymbolView name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }} size={28} tintColor={colors.primary} />
-                  </Pressable>
-                </View>
-                {exerciseSets.map((set, index) => (
-                  <EntryRow
-                    key={set.id}
-                    title={`${set.weightKg} kg × ${set.reps}`}
-                    detail={`Set ${index + 1}`}
-                    onEdit={() => show({ exerciseId, exerciseName, setId: set.id, initial: set })}
-                    onDelete={() => run(deleteSet(id, set.id))}
-                  />
-                ))}
-              </View>
+              <WorkoutExercise
+                key={exerciseId}
+                workoutId={id}
+                exerciseId={exerciseId}
+                name={exerciseName}
+                sets={exerciseSets}
+                onChange={load}
+                actions={
+                  <>
+                    {exerciseSets.length === 0 && (
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${exerciseName}`} hitSlop={8} onPress={() => removeExercise(id, exerciseId)}>
+                        <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={colors.placeholder} />
+                      </Pressable>
+                    )}
+                    {!workout.finishedAtUtc && position > 0 && (
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Move ${exerciseName} up`} hitSlop={8} onPress={() => move(position, position - 1)}>
+                        <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={colors.placeholder} />
+                      </Pressable>
+                    )}
+                    {!workout.finishedAtUtc && position < exercises.length - 1 && (
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Move ${exerciseName} down`} hitSlop={8} onPress={() => move(position, position + 1)}>
+                        <SymbolView name={{ ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' }} tintColor={colors.placeholder} />
+                      </Pressable>
+                    )}
+                  </>
+                }
+              />
             );
           })}
           <Pressable style={styles.button} accessibilityRole="button" onPress={() => router.push({ pathname: '/exercises', params: { workoutId: id } })}>
@@ -137,7 +117,6 @@ export default function WorkoutScreen() {
           </Pressable>
         </>
       )}
-      {editing && <SetDialog title={editing.exerciseName} initial={editing.initial} error={error} onSave={save} onClose={() => show()} />}
     </ScrollView>
   );
 }

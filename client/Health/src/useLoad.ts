@@ -34,5 +34,5 @@ export function useLoad<T>(fetchData: () => Promise<T>) {
       })
       .catch((e: Error) => setError(e.message));
 
-  return { data, error, setError, run, refresh };
+  return { data, error, setError, load, run, refresh };
 }
