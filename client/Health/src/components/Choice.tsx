@@ -4,7 +4,7 @@ import { useStyles } from '@/styles';
 
 type Props<T> = { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void };
 
-export function Choice<T extends string | boolean>({ options, value, onChange }: Props<T>) {
+export function Choice<T extends string | number | boolean>({ options, value, onChange }: Props<T>) {
   const { colors, styles } = useStyles();
 
   return (

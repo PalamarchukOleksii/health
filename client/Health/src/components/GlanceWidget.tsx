@@ -1,0 +1,111 @@
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+
+import { getFoodTotal } from '@/api/diary';
+import { getCalorieGoal, NUTRIENTS, type Goals } from '@/api/goals';
+import { getWaterTotal } from '@/api/water';
+import { formatMinutes, getWorkout, getWorkouts, getWorkoutTotal, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { Metric } from '@/components/Metric';
+import { Nutrients } from '@/components/Nutrients';
+import { WorkoutTotals } from '@/components/WorkoutTotals';
+import { isoDate } from '@/day';
+import type { Widget } from '@/glance';
+import { useStyles } from '@/styles';
+import { useNow } from '@/useNow';
+
+const getLatestWorkout = async () => {
+  const latest = (await getWorkouts()).at(0);
+  return latest && getWorkout(latest.id);
+};
+
+// Today is not over yet and would make an average too low, so it only counts when no other day is logged.
+async function getAverage<T extends { daysLogged: number }>(getTotal: (date: string, days: number) => Promise<T>, days: number) {
+  const average = days > 1 ? await getTotal(isoDate(1), days) : undefined;
+  return average?.daysLogged ? average : getTotal(isoDate(0), days);
+}
+
+export async function getWidgetData({ id, type, days }: Widget) {
+  return {
+    id,
+    days,
+    food: type === 'food' ? await getAverage(getFoodTotal, days) : undefined,
+    water: type === 'water' ? await getAverage(getWaterTotal, days) : undefined,
+    latest: type === 'workout' && days === 1 ? await getLatestWorkout() : undefined,
+    workouts: type === 'workout' && days > 1 ? await getWorkoutTotal(isoDate(0), days) : undefined,
+  };
+}
+
+function goalText(total: number, goal: number | null | undefined, unit: string, days: number) {
+  if (!goal) return 'No goal set';
+  const left = Math.round(goal - total);
+  if (days > 1 && left < 0) return `${(-left).toLocaleString()} ${unit} above goal`;
+  if (left <= 0) return 'Goal reached';
+  return `${left.toLocaleString()} ${unit} ${days > 1 ? 'below goal' : 'left'}`;
+}
+
+type Props = { shown: string[]; data: Awaited<ReturnType<typeof getWidgetData>>; goals?: Goals };
+
+export function GlanceWidget({ shown, data, goals }: Props) {
+  const { styles } = useStyles();
+  const now = useNow();
+  const { days, food, water, latest, workouts } = data;
+  const daysLogged = (food ?? water)?.daysLogged;
+  const nothingLogged = days > 1 && daysLogged === 0;
+  const shows = (...keys: string[]) => !nothingLogged && keys.some((key) => shown.includes(key));
+
+  const heroText = (text: string) => <Text style={[styles.heroText, { textAlign: 'center' }]}>{text}</Text>;
+  const average = days > 1 && heroText(nothingLogged ? `Nothing logged in the last ${days} days` : `Daily average, ${daysLogged} of ${days} days logged`);
+
+  if (food) {
+    const goal = getCalorieGoal(goals);
+    return (
+      <Pressable style={styles.hero} accessibilityRole="button" onPress={() => router.navigate('/diary')}>
+        {average}
+        {shows('calories') && <Metric icon={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }} total={food.calories} goal={goal} unit="kcal" size={160} />}
+        {shows('left') && heroText(goalText(food.calories, goal, 'kcal', days))}
+        {NUTRIENTS.some(({ key }) => shows(key)) && <Nutrients total={food} goals={goals} shown={shown} />}
+      </Pressable>
+    );
+  }
+
+  if (water) {
+    return (
+      <Pressable style={styles.hero} accessibilityRole="button" onPress={() => router.navigate('/hydration')}>
+        {average}
+        {shows('amount') && <Metric icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={water.amountMl} goal={goals?.waterMl} unit="ml" size={160} />}
+        {shows('left') && heroText(goalText(water.amountMl, goals?.waterMl, 'ml', days))}
+      </Pressable>
+    );
+  }
+
+  if (workouts) {
+    return (
+      <Pressable style={[styles.card, styles.list]} accessibilityRole="button" onPress={() => router.navigate('/workouts')}>
+        <Text style={styles.muted}>Workouts, last {days} days</Text>
+        <View style={styles.row}>
+          {shows('workouts') && (
+            <Text style={styles.heading}>
+              {workouts.workouts} {workouts.workouts === 1 ? 'workout' : 'workouts'}
+            </Text>
+          )}
+          {shows('duration') && <Text style={styles.heading}>{formatMinutes(workouts.minutes)}</Text>}
+        </View>
+        {shows('sets', 'reps', 'weightKg') && <WorkoutTotals totals={workouts} shown={shown} />}
+      </Pressable>
+    );
+  }
+
+  return (
+    latest && (
+      <Pressable style={[styles.card, styles.list]} accessibilityRole="button" onPress={() => router.push({ pathname: '/workout', params: { id: latest.id } })}>
+        <Text style={styles.muted}>Latest workout</Text>
+        <View style={styles.row}>
+          {shows('date') && <Text style={styles.heading}>{workoutDate(latest)}</Text>}
+          {shows('duration') && <Text style={styles.heading}>{workoutDuration(latest, now)}</Text>}
+        </View>
+        {shows('time') && <Text style={styles.muted}>{workoutTime(latest)}</Text>}
+        {shows('sets', 'reps', 'weightKg') && <WorkoutTotals totals={sumSets(latest.sets)} shown={shown} />}
+      </Pressable>
+    )
+  );
+}

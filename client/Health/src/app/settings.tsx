@@ -13,6 +13,7 @@ const LINKS = [
   { title: 'My foods', href: '/foods' },
   { title: 'My exercises', href: '/my-exercises' },
   { title: 'Quick water amounts', href: '/quick-water' },
+  { title: 'At a Glance', href: '/customize-glance' },
   { title: 'Edit and delete', href: '/entry-actions' },
 ] as const;
 

@@ -8,7 +8,19 @@ export type Nutrition = { calories: number; proteinGrams: number; carbohydratesG
 export type FoodIntake = Nutrition & { id: string; foodName: string; quantityGrams: number; mealType: number };
 
 export const getFoodIntakes = (date: string) => request<FoodIntake[]>(`/food-intakes?${dayQuery(date)}`);
-export const getFoodTotal = (date: string) => request<Nutrition>(`/food-intakes/total?${dayQuery(date)}`);
+
+// For more than one day it is the average of the days with food.
+export async function getFoodTotal(date: string, days: number) {
+  const total = await request<Nutrition & { daysLogged: number }>(`/food-intakes/total?${dayQuery(date, days)}`);
+  const logged = Math.max(total.daysLogged, 1);
+  return {
+    calories: total.calories / logged,
+    proteinGrams: total.proteinGrams / logged,
+    carbohydratesGrams: total.carbohydratesGrams / logged,
+    fatGrams: total.fatGrams / logged,
+    daysLogged: total.daysLogged,
+  };
+}
 
 export const sumNutrition = (entries: Nutrition[]) =>
   entries.reduce<Nutrition>(
@@ -20,6 +32,21 @@ export const sumNutrition = (entries: Nutrition[]) =>
     }),
     { calories: 0, proteinGrams: 0, carbohydratesGrams: 0, fatGrams: 0 },
   );
+
+// What the entry would have with another amount.
+export const nutritionFor = (entry: FoodIntake, grams: number): Nutrition => {
+  const factor = grams / entry.quantityGrams;
+  return {
+    calories: entry.calories * factor,
+    proteinGrams: entry.proteinGrams * factor,
+    carbohydratesGrams: entry.carbohydratesGrams * factor,
+    fatGrams: entry.fatGrams * factor,
+  };
+};
+
+export const formatCalories = ({ calories }: { calories: number }) => `${Math.round(calories).toLocaleString()} kcal`;
+export const formatMacros = ({ proteinGrams, carbohydratesGrams, fatGrams }: Nutrition) =>
+  `Protein ${Math.round(proteinGrams)} g · Carbs ${Math.round(carbohydratesGrams)} g · Fat ${Math.round(fatGrams)} g`;
 
 export const trackFood = (foodId: string, quantityGrams: number, mealType: number) =>
   request('/food-intakes', 'POST', { foodQuantities: { [foodId]: quantityGrams }, mealType });
