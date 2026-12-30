@@ -48,9 +48,9 @@ export const nutritionFor = (entry: FoodIntake, grams: number): Nutrition => {
   };
 };
 
-export const formatCalories = ({ calories }: { calories: number }) => `${Math.round(calories).toLocaleString()} kcal`;
+export const formatCalories = ({ calories }: { calories: number }) => `${Math.round(calories).toLocaleString()}\u00a0kcal`;
 export const formatMacros = ({ proteinGrams, carbohydratesGrams, fatGrams }: Nutrition) =>
-  `Protein ${Math.round(proteinGrams)} g · Carbs ${Math.round(carbohydratesGrams)} g · Fat ${Math.round(fatGrams)} g`;
+  `Protein\u00a0${Math.round(proteinGrams)}\u00a0g · Carbs\u00a0${Math.round(carbohydratesGrams)}\u00a0g · Fat\u00a0${Math.round(fatGrams)}\u00a0g`;
 
 export const trackFood = (foodId: string, quantityGrams: number, mealType: number, daysAgo: number) =>
   request('/food-intakes', 'POST', { foodQuantities: { [foodId]: quantityGrams }, mealType, recordedAtUtc: recordedAt(daysAgo) });

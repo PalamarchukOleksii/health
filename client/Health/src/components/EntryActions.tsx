@@ -13,9 +13,9 @@ const DONE_ICON: SymbolViewProps['name'] = { ios: 'checkmark.circle.fill', andro
 const NOT_DONE_ICON: SymbolViewProps['name'] = { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' };
 const DELETE_ICON: SymbolViewProps['name'] = { ios: 'trash', android: 'delete', web: 'delete' };
 
-type Props = { name: string; onEdit?: () => void; isDone?: boolean; onToggleDone?: () => void; onDelete?: () => unknown; children: (buttons: ReactNode) => ReactNode };
+type Props = { name: string; gap?: number; onEdit?: () => void; isDone?: boolean; onToggleDone?: () => void; onDelete?: () => unknown; children: (buttons: ReactNode) => ReactNode };
 
-export function EntryActions({ name, onEdit, isDone, onToggleDone, onDelete, children }: Props) {
+export function EntryActions({ name, gap, onEdit, isDone, onToggleDone, onDelete, children }: Props) {
   const { colors, styles } = useStyles();
   const { swipeActions: swipe, swipeLeftDeletes } = useSettings();
   const row = useRef<SwipeableMethods>(null);
@@ -72,7 +72,7 @@ export function EntryActions({ name, onEdit, isDone, onToggleDone, onDelete, chi
     ));
 
   return (
-    <Fold open={!removing}>
+    <Fold open={!removing} gap={gap}>
       {swipe ? (
         <Swipeable
           ref={row}

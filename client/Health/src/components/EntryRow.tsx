@@ -4,15 +4,16 @@ import { Text, View } from 'react-native';
 import { EntryActions } from '@/components/EntryActions';
 import { useStyles } from '@/styles';
 
-type Props = { title: string; detail?: string; action?: ReactNode; onEdit?: () => void; onDelete?: () => unknown };
+// Inside a group the group rounds the corners, a long list has to say which rows are first and last.
+type Props = { title: string; detail?: string; action?: ReactNode; onEdit?: () => void; onDelete?: () => unknown; isFirst?: boolean; isLast?: boolean };
 
-export function EntryRow({ title, detail, action, onEdit, onDelete }: Props) {
+export function EntryRow({ title, detail, action, onEdit, onDelete, isFirst, isLast }: Props) {
   const { styles } = useStyles();
 
   return (
-    <EntryActions name={title} onEdit={onEdit} onDelete={onDelete}>
+    <EntryActions name={title} gap={2} onEdit={onEdit} onDelete={onDelete}>
       {(buttons) => (
-        <View style={[styles.card, styles.row]}>
+        <View style={[styles.groupRow, styles.row, isFirst && styles.groupTop, isLast && styles.groupBottom]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.text}>{title}</Text>
             {!!detail && <Text style={styles.muted}>{detail}</Text>}

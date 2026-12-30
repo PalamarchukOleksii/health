@@ -34,7 +34,7 @@ export default function Portions() {
         <Text style={styles.heading}>{food?.name}</Text>
         <Button label="Add portion" disabled={!food} onPress={() => edit()} />
         {!!error && !form && <Text style={styles.error}>{error}</Text>}
-        <View style={styles.list}>
+        <View style={styles.group}>
           {portions.map((portion) => (
             <EntryRow
               key={portion.name}

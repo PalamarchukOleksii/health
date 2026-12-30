@@ -38,7 +38,7 @@ export default function EntryActionsSettings() {
       )}
       <View style={styles.field}>
         <Text style={styles.muted}>Try it here</Text>
-        <EntryRow title="Example entry" onEdit={() => {}} onDelete={() => {}} />
+        <EntryRow title="Example entry" onEdit={() => {}} onDelete={() => {}} isFirst isLast />
       </View>
     </ScrollView>
   );

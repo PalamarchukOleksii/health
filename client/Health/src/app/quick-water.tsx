@@ -31,7 +31,7 @@ export default function QuickWater() {
     <>
       <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
         <Button label="Add amount" onPress={() => edit(0)} />
-        <View style={styles.list}>
+        <View style={styles.group}>
           {amounts.map((ml) => (
             <EntryRow key={ml} title={`${ml} ml`} onEdit={() => edit(ml)} onDelete={() => setQuickWater(amounts.filter((amount) => amount !== ml))} />
           ))}

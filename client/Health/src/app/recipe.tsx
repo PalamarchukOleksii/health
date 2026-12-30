@@ -52,7 +52,7 @@ export default function RecipeForm() {
       <ScrollView style={styles.page} contentContainerStyle={[styles.pageContent, { paddingBottom: 16 + bottom }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <Input label="Name" value={name} onChangeText={setName} />
         {quick && <Text style={styles.muted}>Quick entries are left out, because they have no weight.</Text>}
-        <View style={styles.list}>
+        <View style={styles.group}>
           {ingredients.map(({ food, grams, nutrition }) => (
             <EntryRow
               key={food.id}

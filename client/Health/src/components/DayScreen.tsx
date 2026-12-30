@@ -49,7 +49,7 @@ export function DayScreen({ icon, total, goal, unit, summary, daysAgo, goTo, ref
                 <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={28} tintColor={colors.onHighlight} />
               </Pressable>
             </View>
-            <Metric icon={icon} total={total} goal={goal} unit={unit} size={200} />
+            <Metric icon={icon} total={total} goal={goal} unit={unit} size={176} />
             {summary}
           </View>
           {children}

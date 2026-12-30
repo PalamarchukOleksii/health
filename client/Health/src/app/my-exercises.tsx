@@ -15,7 +15,7 @@ export default function MyExercises() {
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} refreshControl={<RefreshControl {...refresh} />}>
       <Button label="Add exercise" onPress={() => router.push('/exercise')} />
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <View style={styles.list}>
+      <View style={styles.group}>
         {exercises
           .filter((exercise) => exercise.userId)
           .map(({ id, name, muscle, equipment }) => (
