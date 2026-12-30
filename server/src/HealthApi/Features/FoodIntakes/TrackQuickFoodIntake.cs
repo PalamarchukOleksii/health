@@ -12,7 +12,8 @@ public static class TrackQuickFoodIntake
         [Range(0.0, 10000.0)] decimal ProteinGrams,
         [Range(0.0, 10000.0)] decimal CarbohydratesGrams,
         [Range(0.0, 10000.0)] decimal FatGrams,
-        [EnumDataType(typeof(MealType), ErrorMessage = "Unknown meal type.")] MealType MealType);
+        [EnumDataType(typeof(MealType), ErrorMessage = "Unknown meal type.")] MealType MealType,
+        DateTimeOffset? RecordedAtUtc);
 
     public static async Task<IResult> Handle(Request request, CurrentUser user, AppDbContext db, CancellationToken ct = default)
     {
@@ -25,7 +26,7 @@ public static class TrackQuickFoodIntake
             QuickCarbohydratesGrams = request.CarbohydratesGrams,
             QuickFatGrams = request.FatGrams,
             MealType = request.MealType,
-            RecordedAtUtc = DateTimeOffset.UtcNow
+            RecordedAtUtc = request.RecordedAtUtc?.ToUniversalTime() ?? DateTimeOffset.UtcNow
         };
 
         db.FoodIntakes.Add(entry);
