@@ -4,7 +4,9 @@ import { createStore } from '@/store';
 
 const store = createStore('server', '');
 
-export const getServer = store.get;
+export const builtInServer = process.env.EXPO_PUBLIC_SERVER_URL;
+
+export const getServer = () => builtInServer || store.get();
 
 export function setServer(address: string) {
   const url = address.trim().replace(/\/+$/, '');

@@ -16,6 +16,7 @@ fi
 [ -d node_modules ] || npm ci
 cp package.json package.json.bak
 trap 'mv package.json.bak package.json' EXIT
+export EXPO_PUBLIC_SERVER_URL=${SERVER_URL:-}
 CI=1 npx expo prebuild --platform android --clean --no-install
 
 ./android/gradlew -p android assembleRelease \
