@@ -2,7 +2,6 @@ import { Platform, Pressable as BasePressable, type PressableProps, type StylePr
 
 type Props = Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> };
 
-// Shows touches the way the phone does: a ripple on Android, fading on iOS.
 export function Pressable({ style, ...props }: Props) {
   return (
     <BasePressable

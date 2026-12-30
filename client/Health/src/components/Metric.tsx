@@ -6,7 +6,6 @@ import { useStyles } from '@/styles';
 
 type Props = { icon: SymbolViewProps['name']; total: number; goal?: number | null; unit: string; size: number };
 
-// A circle with a goal, one line without.
 export function Metric({ icon, total, goal, unit, size }: Props) {
   const { colors, styles } = useStyles();
 

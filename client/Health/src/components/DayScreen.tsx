@@ -27,7 +27,7 @@ export function DayScreen({ icon, total, goal, unit, summary, daysAgo, goTo, ref
   const swipe = usePanGesture({
     runOnJS: true,
     activeOffsetX: [-20, 20],
-    failOffsetY: [-15, 15], // leave vertical movement to scrolling
+    failOffsetY: [-15, 15],
     onDeactivate: ({ canceled, translationX }) => {
       if (canceled) return;
       if (translationX > 60) goTo(daysAgo + 1);

@@ -1,6 +1,5 @@
 namespace HealthApi.Data.Models;
 
-// A user without goals has no row, a goal that is not set is null.
 public class DailyGoals
 {
     public Guid UserId { get; set; }

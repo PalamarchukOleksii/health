@@ -35,7 +35,6 @@ export default function Settings() {
   const [email] = useState(getEmail);
   const { data: health, error } = useLoad(getHealth);
 
-  // Android lists have no chevrons.
   const chevron = Platform.OS === 'ios' ? <SymbolView name="chevron.right" size={14} tintColor={colors.placeholder} /> : undefined;
 
   return (

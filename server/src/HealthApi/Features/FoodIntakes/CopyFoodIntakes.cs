@@ -8,7 +8,6 @@ namespace HealthApi.Features.FoodIntakes;
 
 public static class CopyFoodIntakes
 {
-    // Without a meal type the whole day is copied.
     public record Request(
         DateOnly ToDate,
         [EnumDataType(typeof(MealType), ErrorMessage = "Unknown meal type.")] MealType? MealType);

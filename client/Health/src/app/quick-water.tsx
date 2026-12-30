@@ -10,7 +10,6 @@ import { useStyles } from '@/styles';
 export default function QuickWater() {
   const { styles } = useStyles();
   const { quickWaterMl: amounts } = useSettings();
-  // 0 is a new amount.
   const [editing, setEditing] = useState<number>();
   const [error, setError] = useState('');
 

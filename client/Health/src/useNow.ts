@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-// The current time, updated twice a minute.
 export function useNow() {
   const [now, setNow] = useState(Date.now);
 

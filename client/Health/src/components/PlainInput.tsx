@@ -15,7 +15,6 @@ export type InputProps = Pick<TextInputProps, 'placeholder' | 'accessibilityLabe
   style?: StyleProp<ViewStyle>;
 };
 
-// A native field without a label.
 export function PlainInput({ value, onChangeText, label, unit, compact, style, ...props }: InputProps) {
   const { colors, styles } = useStyles();
   const field = useRef<TextInputRef>(null);

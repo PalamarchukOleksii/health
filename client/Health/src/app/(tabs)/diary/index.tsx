@@ -25,7 +25,6 @@ export default function Diary() {
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getFoodIntakes, NO_FOOD);
   const { data: goals } = useLoad(getGoals);
   const [editing, setEditing] = useState<FoodIntake>();
-  // Without a meal the whole day is copied.
   const [copying, setCopying] = useState<{ title: string; meal?: number }>();
   const [hiddenMeals, setHiddenMeals] = useState<number[]>([]);
 

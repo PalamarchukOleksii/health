@@ -53,7 +53,6 @@ export default function LogFood() {
     if (!foods?.some((food) => food.barcode === barcode)) router.push({ pathname: '/food', params: { barcode } });
   };
 
-  // Opens the scanned food, also when it was created after the scan.
   useEffect(() => {
     const food = scanned && foods?.find((other) => other.barcode === scanned);
     if (!food) return;
@@ -63,7 +62,6 @@ export default function LogFood() {
 
   const text = search.trim().toLowerCase();
   const found = (foods ?? []).filter((food) => food.name.toLowerCase().includes(text) || food.barcode === toBarcode(text));
-  // Searching shows every food once.
   const known = text ? [] : found;
   const recent = known.filter((food) => food.lastLoggedAtUtc && !food.isFavorite).sort((a, b) => b.lastLoggedAtUtc.localeCompare(a.lastLoggedAtUtc));
   const rows = [

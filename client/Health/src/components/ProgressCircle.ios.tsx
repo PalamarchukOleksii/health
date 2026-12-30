@@ -5,7 +5,6 @@ import { useStyles } from '@/styles';
 
 type Props = { value: number; goal?: number | null; size: number; children: ReactNode };
 
-// Without a goal it is only the content.
 export function ProgressCircle({ value, goal, size, children }: Props) {
   const { colors, styles } = useStyles();
   if (!goal) return <View style={[styles.circle, { width: size }]}>{children}</View>;

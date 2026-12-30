@@ -7,7 +7,6 @@ import { daysBefore } from '@/day';
 
 type Props = { title: string; daysAgo: number; onCopy: (to: Date) => void; onClose: () => void };
 
-// Asks for the day to copy to. It starts with today, or with yesterday when today is copied.
 export function CopyDialog({ title, daysAgo, onCopy, onClose }: Props) {
   const [day, setDay] = useState(() => daysBefore(daysAgo === 0 ? 1 : 0));
   const [today] = useState(() => new Date());

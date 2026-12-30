@@ -4,7 +4,6 @@ import { clickable, padding, semantics } from '@expo/ui/jetpack-compose/modifier
 import { starLabel, type StarProps } from '@/components/Star';
 import { useStyles } from '@/styles';
 
-// The star of a native row on Android.
 export function ListStar(props: StarProps) {
   const { colors } = useStyles();
 

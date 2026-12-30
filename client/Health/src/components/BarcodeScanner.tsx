@@ -7,7 +7,6 @@ import { useStyles } from '@/styles';
 
 type Props = { onScan: (barcode: string) => void; onClose: () => void };
 
-// Covers the screen it is on until a food barcode is seen.
 export function BarcodeScanner({ onScan, onClose }: Props) {
   const { styles } = useStyles();
   const [permission, requestPermission] = useCameraPermissions();

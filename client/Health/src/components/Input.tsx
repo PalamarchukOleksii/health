@@ -11,7 +11,6 @@ export function Input(props: InputProps) {
   return props.compact ? <PlainInput {...props} /> : <MaterialInput {...props} />;
 }
 
-// The Material text field, its label moves up when there is text.
 function MaterialInput({ value, onChangeText, label, unit, placeholder, keyboardType, autoFocus, secureTextEntry, autoCapitalize = 'sentences', style }: InputProps) {
   const { state, change } = useTextState(value, onChangeText, keyboardType === 'number-pad');
 

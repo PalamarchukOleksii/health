@@ -12,7 +12,6 @@ public class FoodIntake
     public MealType MealType { get; set; }
     public DateTimeOffset RecordedAtUtc { get; set; }
 
-    // A quick entry has no food, only the nutrients of the whole meal.
     public string? QuickName { get; set; }
     public decimal QuickProteinGrams { get; set; }
     public decimal QuickCarbohydratesGrams { get; set; }

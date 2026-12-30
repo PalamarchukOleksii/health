@@ -1,5 +1,4 @@
 export type WidgetType = 'food' | 'water' | 'workout';
-// One day is today, or the latest workout.
 export type Widget = { id: string; type: WidgetType; days: number; shown: string[] };
 
 type Item = { key: string; label: string };

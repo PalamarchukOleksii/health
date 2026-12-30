@@ -5,7 +5,6 @@ import { useStyles } from '@/styles';
 
 type Props = { label: string; onPress: () => void; variant?: 'filled' | 'outlined' | 'text'; destructive?: boolean; compact?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle> };
 
-// Takes the full width, or only what the label needs when compact.
 export function Button({ label, onPress, variant = 'filled', destructive, compact, disabled, style }: Props) {
   const { colors } = useStyles();
 

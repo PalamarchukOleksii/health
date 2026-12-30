@@ -25,11 +25,11 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
     });
 
     if (response.status === 401) {
-        if (token) setToken(null); // expired: back to login
+        if (token) setToken(null);
         throw new Error(token ? 'Please log in again.' : 'Wrong email or password.');
     }
 
-    const text = await response.text(); // some responses are empty
+    const text = await response.text();
     const data = text ? JSON.parse(text) : undefined;
 
     if (!response.ok) throw new Error(errorMessage(data));

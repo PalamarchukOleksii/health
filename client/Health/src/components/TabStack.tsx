@@ -4,7 +4,6 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 
-// Gives a tab the header of the phone, with settings in it.
 export function TabStack({ title }: { title: string }) {
   const { colors, header } = useStyles();
 

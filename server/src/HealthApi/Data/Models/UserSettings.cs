@@ -1,6 +1,5 @@
 namespace HealthApi.Data.Models;
 
-// A user who has not changed any setting has no row, the app has the defaults.
 public class UserSettings
 {
     public Guid UserId { get; set; }

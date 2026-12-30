@@ -1,6 +1,5 @@
 import { request } from '@/api/client';
 
-// null means that goal is not set.
 export type NutrientGoals = { proteinGrams: number | null; carbohydratesGrams: number | null; fatGrams: number | null };
 export type Goals = NutrientGoals & { waterMl: number | null };
 

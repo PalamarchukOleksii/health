@@ -52,7 +52,6 @@ export function changeSettings(change: Partial<Settings>) {
   });
 }
 
-// The next user must not get the settings of this one.
 export function resetSettings() {
   saved = DEFAULTS;
   store.set(DEFAULTS);
@@ -60,7 +59,6 @@ export function resetSettings() {
 
 export const setQuickWater = (amounts: number[]) => changeSettings({ quickWaterMl: [...new Set(amounts)].sort((a, b) => a - b) });
 
-// A second widget of a type starts with another period.
 export function addWidget(type: WidgetType) {
   const { widgets } = store.get();
   changeSettings({ widgets: [...widgets, createWidget(type, String(Date.now()), widgets.some((widget) => widget.type === type) ? 7 : 1)] });

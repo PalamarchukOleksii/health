@@ -2,7 +2,6 @@ import { Host, Picker } from '@expo/ui';
 
 type Props = { label: string; options: string[]; value: string; onChange: (value: string) => void };
 
-// The label is the first option and means nothing is chosen.
 export function Dropdown({ label, options, value, onChange }: Props) {
   return (
     <Host matchContents={{ vertical: true }} style={{ flex: 1 }}>
