@@ -539,3 +539,4 @@ client/Health/.gitignore
 # built app
 *.apk
 *.keystore
+/preview/
