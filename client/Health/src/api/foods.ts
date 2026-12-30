@@ -23,7 +23,7 @@ const toFood = (food: FoodResponse): Food => ({
   protein: per100(food.proteinGramsPerGram),
   carbohydrates: per100(food.carbohydratesGramsPerGram),
   fat: per100(food.fatGramsPerGram),
-  calories: Math.round(food.caloriesPerGram * 100),
+  calories: food.caloriesPerGram * 100,
   isMine: food.userId !== null,
 });
 
@@ -32,6 +32,13 @@ const toRequest = (food: FoodInput) => ({
   proteinGramsPerGram: perGram(food.protein),
   carbohydratesGramsPerGram: perGram(food.carbohydrates),
   fatGramsPerGram: perGram(food.fat),
+});
+
+export const foodNutrition = (food: Food, grams: number) => ({
+  calories: (food.calories * grams) / 100,
+  proteinGrams: (food.protein * grams) / 100,
+  carbohydratesGrams: (food.carbohydrates * grams) / 100,
+  fatGrams: (food.fat * grams) / 100,
 });
 
 export async function getFoods() {

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { formatCalories } from '@/api/diary';
 import { deleteFood, getFoods, type Food } from '@/api/foods';
 import { EntryRow } from '@/components/EntryRow';
 import { useStyles } from '@/styles';
@@ -57,7 +58,7 @@ export default function Foods() {
       renderItem={({ item }) => (
         <EntryRow
           title={item.name}
-          detail={`${item.calories} kcal · Protein ${item.protein} · Carbs ${item.carbohydrates} · Fat ${item.fat}`}
+          detail={`${formatCalories(item)} · Protein ${item.protein} · Carbs ${item.carbohydrates} · Fat ${item.fat}`}
           onEdit={() => router.push({ pathname: '/food', params: { id: item.id } })}
           onDelete={() => remove(item.id)}
         />
