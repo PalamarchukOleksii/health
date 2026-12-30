@@ -51,6 +51,7 @@ export default function Foods() {
       ListHeaderComponent={
         <View style={styles.listHeader}>
           <Button label="Add food" onPress={() => router.push('/food')} />
+          <Button label="Add recipe" variant="outlined" onPress={() => router.push('/recipe')} />
           {!!error && <Text style={styles.error}>{error}</Text>}
           <Text style={styles.muted}>Values per 100 g</Text>
         </View>
@@ -60,7 +61,7 @@ export default function Foods() {
           title={item.name}
           detail={`${formatCalories(item)} · Protein ${item.protein} · Carbs ${item.carbohydrates} · Fat ${item.fat}`}
           action={<Star name={item.name} isFavorite={item.isFavorite} onPress={() => run(setFavorite(item.id, !item.isFavorite))} />}
-          onEdit={() => router.push({ pathname: '/food', params: { id: item.id } })}
+          onEdit={() => router.push({ pathname: item.isRecipe ? '/recipe' : '/food', params: { id: item.id } })}
           onDelete={() => run(deleteFood(item.id))}
         />
       )}

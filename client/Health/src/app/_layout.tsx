@@ -28,6 +28,8 @@ export default function RootLayout() {
           <Stack.Screen name="customize-glance" options={{ title: 'Customize At a Glance' }} />
           <Stack.Screen name="entry-actions" options={{ title: 'Edit and delete' }} />
           <Stack.Screen name="food" options={{ title: 'Food' }} />
+          <Stack.Screen name="recipe" options={{ title: 'Recipe' }} />
+          <Stack.Screen name="portions" options={{ title: 'Portions' }} />
           <Stack.Screen name="log-food" options={{ title: 'Add food' }} />
           <Stack.Screen name="quick-food" options={{ title: 'Quick entry', presentation: 'formSheet', sheetAllowedDetents: [0.9], sheetGrabberVisible: true }} />
           <Stack.Screen name="workout" options={{ title: 'Workout' }} />
