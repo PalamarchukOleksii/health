@@ -12,7 +12,7 @@ docker compose up -d --build
 
 This starts the server and the database, creates the passwords and keys, and fills in the food and exercise lists. Open `http://localhost:5007/api/v1/health` to check it. It shows `Healthy` when everything works.
 
-In the app, enter `http://<address of this computer>:5007` as the server address and create a user.
+In Expo Go, enter `http://<address of this computer>:5007` as the server address and create a user. The installed app only connects to `https://` addresses, see [Use it from the internet](#use-it-from-the-internet).
 
 To use another port, run `echo PORT=8080 > .env` before starting.
 
