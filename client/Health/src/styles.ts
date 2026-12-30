@@ -77,6 +77,8 @@ function createStyles(_scheme: ColorSchemeName | null) {
     chartDot: { position: 'absolute', borderWidth: 2, borderRadius: 6, borderColor: colors.surface, backgroundColor: colors.primary },
     chartLabel: { fontSize: 12, lineHeight: 16, color: colors.placeholder },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    menuButton: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 40, paddingLeft: 16, paddingRight: 10, borderRadius: 20, backgroundColor: colors.highlight },
+    menuButtonText: { fontSize: 16, fontWeight: '600', color: colors.onHighlight },
     chipText: { fontSize: 16, fontWeight: '600', color: colors.primary },
     error: { fontSize: 14, color: colors.error },
   });

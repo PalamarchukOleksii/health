@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Portion } from '@/api/foods';
 import { Dialog } from '@/components/Dialog';
-import { Dropdown } from '@/components/Dropdown';
 import { Input } from '@/components/Input';
+import { MenuButton } from '@/components/MenuButton';
 import { toNumber } from '@/number';
 import { useStyles } from '@/styles';
 
@@ -37,7 +37,17 @@ export function AmountDialog({ title, unit, initial, portions = [], details, act
 
   return (
     <Dialog title={title} error={error} onSave={() => onSave(amount)} onClose={onClose}>
-      {portions.length > 0 && <Dropdown label="Grams" options={portions.map(portionLabel)} value={label} onChange={changePortion} />}
+      {portions.length > 0 && (
+        <View style={styles.row}>
+          <Text style={styles.text}>Measure in</Text>
+          <MenuButton
+            label="Measure in"
+            options={[{ value: '', label: 'Grams' }, ...portions.map((other) => ({ value: portionLabel(other), label: portionLabel(other) }))]}
+            value={label}
+            onChange={changePortion}
+          />
+        </View>
+      )}
       <Input
         key={portion ? 'portion' : 'amount'}
         unit={portion ? undefined : unit}
