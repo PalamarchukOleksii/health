@@ -14,7 +14,7 @@ const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
   {
     title: 'Nutrition',
     links: [
-      { title: 'Daily goals', href: '/goals' },
+      { title: 'Goals', href: '/goals' },
       { title: 'My foods', href: '/foods' },
       { title: 'Quick water amounts', href: '/quick-water' },
     ],
@@ -24,6 +24,7 @@ const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
     title: 'App',
     links: [
       { title: 'At a Glance', href: '/customize-glance' },
+      { title: 'Theme', href: '/theme' },
       { title: 'Edit and delete', href: '/entry-actions' },
     ],
   },

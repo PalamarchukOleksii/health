@@ -1,14 +1,20 @@
 import { Stack } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
+import { Appearance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useToken } from '@/session';
-import { loadSettings, resetSettings } from '@/settings';
+import { loadSettings, resetSettings, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 export default function RootLayout() {
   const token = useToken();
   const { header } = useStyles();
+  const { theme = 'system' } = useSettings();
+
+  useLayoutEffect(() => {
+    Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme);
+  }, [theme]);
 
   useEffect(() => {
     if (token) loadSettings();
@@ -21,11 +27,12 @@ export default function RootLayout() {
         <Stack.Protected guard={!!token}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-          <Stack.Screen name="goals" options={{ title: 'Daily goals' }} />
+          <Stack.Screen name="goals" options={{ title: 'Goals' }} />
           <Stack.Screen name="foods" options={{ title: 'My foods' }} />
           <Stack.Screen name="my-exercises" options={{ title: 'My exercises' }} />
           <Stack.Screen name="quick-water" options={{ title: 'Quick water amounts' }} />
           <Stack.Screen name="customize-glance" options={{ title: 'Customize At a Glance' }} />
+          <Stack.Screen name="theme" options={{ title: 'Theme' }} />
           <Stack.Screen name="entry-actions" options={{ title: 'Edit and delete' }} />
           <Stack.Screen name="food" options={{ title: 'Food' }} />
           <Stack.Screen name="recipe" options={{ title: 'Recipe' }} />
@@ -34,7 +41,6 @@ export default function RootLayout() {
           <Stack.Screen name="quick-food" options={{ title: 'Quick entry', presentation: 'formSheet', sheetAllowedDetents: [0.9], sheetGrabberVisible: true }} />
           <Stack.Screen name="workout" options={{ title: 'Workout' }} />
           <Stack.Screen name="progress" options={{ title: '' }} />
-          <Stack.Screen name="records" options={{ title: 'Personal records' }} />
           <Stack.Screen name="exercise-progress" options={{ title: '' }} />
           <Stack.Screen name="routine" options={{ title: 'Routine' }} />
           <Stack.Screen name="exercises" options={{ title: 'Add exercise' }} />
