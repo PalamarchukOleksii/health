@@ -3,13 +3,17 @@ import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { deleteFoodIntake, formatCalories, formatMacros, getFoodIntakes, MEALS, nutritionFor, sumNutrition, updateFoodIntake, type FoodIntake } from '@/api/diary';
+import { copyFood, deleteFoodIntake, formatCalories, formatMacros, getFoodIntakes, MEALS, nutritionFor, sumNutrition, updateFoodIntake, type FoodIntake } from '@/api/diary';
+import { setFavorite } from '@/api/foods';
 import { getCalorieGoal, getGoals } from '@/api/goals';
 import { AmountDialog } from '@/components/AmountDialog';
+import { Button } from '@/components/Button';
+import { CopyDialog } from '@/components/CopyDialog';
 import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
 import { Nutrients } from '@/components/Nutrients';
 import { Pressable } from '@/components/Pressable';
+import { daysSince, isoDate } from '@/day';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
 import { useLoad } from '@/useLoad';
@@ -21,6 +25,8 @@ export default function Diary() {
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getFoodIntakes, NO_FOOD);
   const { data: goals } = useLoad(getGoals);
   const [editing, setEditing] = useState<FoodIntake>();
+  // Without a meal the whole day is copied.
+  const [copying, setCopying] = useState<{ title: string; meal?: number }>();
   const [hiddenMeals, setHiddenMeals] = useState<number[]>([]);
 
   const total = sumNutrition(entries);
@@ -32,6 +38,15 @@ export default function Diary() {
   const edit = (entry?: FoodIntake) => {
     setEditing(entry);
     setError('');
+  };
+
+  const toggleFavorite = ({ foodId, isFavorite }: FoodIntake) =>
+    run(setFavorite(foodId!, !isFavorite), () => setEditing((entry) => entry && { ...entry, isFavorite: !isFavorite }));
+
+  const copy = (to: Date) => {
+    const day = daysSince(to);
+    setCopying(undefined);
+    run(copyFood(isoDate(daysAgo), isoDate(day), copying?.meal), () => day !== daysAgo && goTo(day));
   };
 
   return (
@@ -65,6 +80,11 @@ export default function Diary() {
             ) : (
               <Text style={styles.heading}>{title}</Text>
             )}
+            {foods.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel={`Copy ${title}`} hitSlop={8} onPress={() => setCopying({ title: `Copy ${title}`, meal })}>
+                <SymbolView name={{ ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' }} tintColor={colors.placeholder} />
+              </Pressable>
+            )}
             <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${title}`} hitSlop={12} onPress={() => router.push({ pathname: '/log-food', params: { meal, daysAgo } })}>
               <SymbolView name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }} size={28} tintColor={colors.primary} />
             </Pressable>
@@ -80,6 +100,8 @@ export default function Diary() {
           ))}
         </View>
       ))}
+      {entries.length > 0 && <Button variant="text" label="Copy day" onPress={() => setCopying({ title: 'Copy day' })} />}
+      {copying && <CopyDialog title={copying.title} daysAgo={daysAgo} onCopy={copy} onClose={() => setCopying(undefined)} />}
       {editing && (
         <AmountDialog
           title={editing.foodName}
@@ -89,6 +111,7 @@ export default function Diary() {
             const total = nutritionFor(editing, grams);
             return `${formatCalories(total)}\n${formatMacros(total)}`;
           }}
+          action={<Button variant="text" label={editing.isFavorite ? 'Remove from favourites' : 'Add to favourites'} onPress={() => toggleFavorite(editing)} />}
           error={error}
           onSave={(grams) => run(updateFoodIntake(editing.id, grams, editing.mealType), () => edit())}
           onClose={() => edit()}

@@ -6,7 +6,7 @@ export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
 export type Nutrition = { calories: number; proteinGrams: number; carbohydratesGrams: number; fatGrams: number };
 // A quick entry has no food and no amount, only nutrients.
-export type FoodIntake = Nutrition & { id: string; foodId: string | null; foodName: string; quantityGrams: number; mealType: number };
+export type FoodIntake = Nutrition & { id: string; foodId: string | null; foodName: string; quantityGrams: number; mealType: number; isFavorite?: boolean };
 
 export const getFoodIntake = (id: string) => request<FoodIntake>(`/food-intakes/${id}`);
 export const getFoodIntakes = (date: string) => request<FoodIntake[]>(`/food-intakes?${dayQuery(date)}`);
@@ -57,5 +57,8 @@ export const updateFoodIntake = (id: string, quantityGrams: number, mealType: nu
 export type QuickFood = Omit<Nutrition, 'calories'> & { name: string; mealType: number };
 export const trackQuickFood = (entry: QuickFood, daysAgo: number) => request('/food-intakes/quick', 'POST', { ...entry, recordedAtUtc: recordedAt(daysAgo) });
 export const updateQuickFood = (id: string, entry: QuickFood) => request(`/food-intakes/quick/${id}`, 'PUT', entry);
+
+// Without a meal it copies the whole day.
+export const copyFood = (date: string, toDate: string, mealType?: number) => request(`/food-intakes/copy?${dayQuery(date)}`, 'POST', { toDate, mealType });
 
 export const deleteFoodIntake = (id: string) => request(`/food-intakes/${id}`, 'DELETE');

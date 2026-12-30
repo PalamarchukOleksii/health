@@ -5,9 +5,9 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { useStyles } from '@/styles';
 
-type Props = { title: string; error: string; onSave: () => void; onClose: () => void; children: ReactNode };
+type Props = { title: string; saveLabel?: string; error: string; onSave: () => void; onClose: () => void; children: ReactNode };
 
-export function Dialog({ title, error, onSave, onClose, children }: Props) {
+export function Dialog({ title, saveLabel = 'Save', error, onSave, onClose, children }: Props) {
   const { styles } = useStyles();
   const sheet = useRef<BottomSheet>(null);
 
@@ -19,7 +19,7 @@ export function Dialog({ title, error, onSave, onClose, children }: Props) {
         {!!error && <Text style={styles.error}>{error}</Text>}
         <View style={styles.row}>
           <Button label="Cancel" variant="outlined" style={{ flex: 1 }} onPress={() => sheet.current?.close()} />
-          <Button label="Save" style={{ flex: 1 }} onPress={onSave} />
+          <Button label={saveLabel} style={{ flex: 1 }} onPress={onSave} />
         </View>
       </View>
     </BottomSheet>

@@ -4,9 +4,10 @@ import { FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCalories } from '@/api/diary';
-import { deleteFood, getFoods, type Food } from '@/api/foods';
+import { deleteFood, getFoods, setFavorite, type Food } from '@/api/foods';
 import { Button } from '@/components/Button';
 import { EntryRow } from '@/components/EntryRow';
+import { Star } from '@/components/Star';
 import { useStyles } from '@/styles';
 import { useRefresh } from '@/useRefresh';
 
@@ -35,8 +36,8 @@ export default function Foods() {
 
   const refresh = useRefresh(load);
 
-  const remove = (id: string) =>
-    deleteFood(id)
+  const run = (action: Promise<unknown>) =>
+    action
       .then(load)
       .catch((e: Error) => setError(e.message));
 
@@ -58,8 +59,9 @@ export default function Foods() {
         <EntryRow
           title={item.name}
           detail={`${formatCalories(item)} · Protein ${item.protein} · Carbs ${item.carbohydrates} · Fat ${item.fat}`}
+          action={<Star name={item.name} isFavorite={item.isFavorite} onPress={() => run(setFavorite(item.id, !item.isFavorite))} />}
           onEdit={() => router.push({ pathname: '/food', params: { id: item.id } })}
-          onDelete={() => remove(item.id)}
+          onDelete={() => run(deleteFood(item.id))}
         />
       )}
     />

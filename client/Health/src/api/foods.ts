@@ -10,10 +10,12 @@ type FoodResponse = {
   carbohydratesGramsPerGram: number;
   fatGramsPerGram: number;
   caloriesPerGram: number;
+  isFavorite?: boolean;
+  lastLoggedAtUtc?: string | null;
 };
 
 export type FoodInput = { name: string; barcode: string | null; protein: number; carbohydrates: number; fat: number };
-export type Food = FoodInput & { id: string; calories: number; isMine: boolean };
+export type Food = FoodInput & { id: string; calories: number; isMine: boolean; isFavorite: boolean; lastLoggedAtUtc: string };
 
 // Some phones read a 12 digit barcode as 13 digits with a zero in front.
 export const toBarcode = (text: string) => (text.length === 12 ? `0${text}` : text);
@@ -30,6 +32,8 @@ const toFood = (food: FoodResponse): Food => ({
   fat: per100(food.fatGramsPerGram),
   calories: food.caloriesPerGram * 100,
   isMine: food.userId !== null,
+  isFavorite: food.isFavorite ?? false,
+  lastLoggedAtUtc: food.lastLoggedAtUtc ?? '',
 });
 
 const toRequest = (food: FoodInput) => ({
@@ -55,4 +59,5 @@ export async function getFoods() {
 export const getFood = async (id: string) => toFood(await request<FoodResponse>(`/foods/${id}`));
 export const createFood = (food: FoodInput) => request('/foods', 'POST', toRequest(food));
 export const updateFood = (id: string, food: FoodInput) => request(`/foods/${id}`, 'PUT', toRequest(food));
+export const setFavorite = (id: string, favorite: boolean) => request(`/foods/${id}/favorite`, favorite ? 'PUT' : 'DELETE');
 export const deleteFood = (id: string) => request(`/foods/${id}`, 'DELETE');

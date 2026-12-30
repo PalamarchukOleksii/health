@@ -1,11 +1,12 @@
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { EntryActions } from '@/components/EntryActions';
 import { useStyles } from '@/styles';
 
-type Props = { title: string; detail?: string; onEdit?: () => void; onDelete?: () => unknown };
+type Props = { title: string; detail?: string; action?: ReactNode; onEdit?: () => void; onDelete?: () => unknown };
 
-export function EntryRow({ title, detail, onEdit, onDelete }: Props) {
+export function EntryRow({ title, detail, action, onEdit, onDelete }: Props) {
   const { styles } = useStyles();
 
   return (
@@ -16,6 +17,7 @@ export function EntryRow({ title, detail, onEdit, onDelete }: Props) {
             <Text style={styles.text}>{title}</Text>
             {!!detail && <Text style={styles.muted}>{detail}</Text>}
           </View>
+          {action}
           {buttons}
         </View>
       )}

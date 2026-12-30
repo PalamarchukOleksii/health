@@ -6,9 +6,11 @@ import { Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCalories, formatMacros, MEALS, trackFood } from '@/api/diary';
-import { foodNutrition, getFoods, toBarcode, type Food } from '@/api/foods';
+import { foodNutrition, getFoods, setFavorite, toBarcode, type Food } from '@/api/foods';
 import { AmountDialog } from '@/components/AmountDialog';
 import { BarcodeScanner } from '@/components/BarcodeScanner';
+import { Button } from '@/components/Button';
+import { ListStar } from '@/components/ListStar';
 import { Pressable } from '@/components/Pressable';
 import { dayLabel } from '@/day';
 import { useStyles } from '@/styles';
@@ -36,6 +38,14 @@ export default function LogFood() {
       .then(() => router.back())
       .catch((e: Error) => setError(e.message));
 
+  const toggleFavorite = ({ id, isFavorite }: Food) =>
+    setFavorite(id, !isFavorite)
+      .then(() => {
+        setSelected((food) => food && { ...food, isFavorite: !isFavorite });
+        return load();
+      })
+      .catch((e: Error) => setError(e.message));
+
   const scan = (text: string) => {
     setScanning(false);
     const barcode = toBarcode(text);
@@ -53,10 +63,15 @@ export default function LogFood() {
 
   const text = search.trim().toLowerCase();
   const found = (foods ?? []).filter((food) => food.name.toLowerCase().includes(text) || food.barcode === toBarcode(text));
+  // Searching shows every food once.
+  const known = text ? [] : found;
+  const recent = known.filter((food) => food.lastLoggedAtUtc && !food.isFavorite).sort((a, b) => b.lastLoggedAtUtc.localeCompare(a.lastLoggedAtUtc));
   const rows = [
+    { title: 'Favourites', data: known.filter((food) => food.isFavorite) },
+    { title: 'Recent', data: recent.slice(0, 10) },
     { title: 'My foods', data: found.filter((food) => food.isMine) },
     { title: 'Swiss Food Composition Database', data: found.filter((food) => !food.isMine) },
-  ].flatMap(({ title, data }) => (data.length > 0 ? [title, ...data] : []));
+  ].flatMap(({ title, data }) => (data.length > 0 ? [{ key: title, title, food: undefined }, ...data.map((food) => ({ key: `${title} ${food.id}`, title, food }))] : []));
 
   return (
     <View style={[styles.page, Platform.OS === 'android' && { paddingBottom: bottom }]}>
@@ -80,15 +95,18 @@ export default function LogFood() {
           <ListItem onPress={() => router.push({ pathname: '/quick-food', params: { meal, daysAgo } })}>
             <NativeText textStyle={{ color: colors.primary }}>Quick entry</NativeText>
           </ListItem>
-          <List.ForEach data={rows} keyExtractor={(row) => (typeof row === 'string' ? row : row.id)}>
-            {({ item }) =>
-              typeof item === 'string' ? (
-                <ListItem>
-                  <NativeText textStyle={{ fontWeight: 'bold' }}>{item}</NativeText>
+          <List.ForEach data={rows} keyExtractor={({ key }) => key}>
+            {({ item: { title, food } }) =>
+              food ? (
+                <ListItem
+                  supportingText={`${formatCalories(food)} per 100 g`}
+                  trailing={<ListStar name={food.name} isFavorite={food.isFavorite} onPress={() => toggleFavorite(food)} />}
+                  onPress={() => select(food)}>
+                  {food.name}
                 </ListItem>
               ) : (
-                <ListItem supportingText={`${formatCalories(item)} per 100 g`} onPress={() => select(item)}>
-                  {item.name}
+                <ListItem>
+                  <NativeText textStyle={{ fontWeight: 'bold' }}>{title}</NativeText>
                 </ListItem>
               )
             }
@@ -104,6 +122,7 @@ export default function LogFood() {
             const total = foodNutrition(selected, grams);
             return `${formatCalories(total)}\n${formatMacros(total)}`;
           }}
+          action={<Button variant="text" label={selected.isFavorite ? 'Remove from favourites' : 'Add to favourites'} onPress={() => toggleFavorite(selected)} />}
           error={error}
           onSave={(grams) => save(selected, grams)}
           onClose={() => select()}

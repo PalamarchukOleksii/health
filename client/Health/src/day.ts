@@ -1,8 +1,11 @@
-function daysBefore(daysAgo: number) {
+export function daysBefore(daysAgo: number) {
   const date = new Date();
   date.setDate(date.getDate() - daysAgo);
   return date;
 }
+
+// How many days before today the date is.
+export const daysSince = (date: Date) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86_400_000);
 
 export function isoDate(daysAgo: number) {
   const date = daysBefore(daysAgo);
