@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230120641_AddUserSessions";
+    public override string LastMigrationId => "20261230121540_Init";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -288,17 +288,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<string>("Email")
+                b.Property<string>("PasswordHash")
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<string>("PasswordHash")
+                b.Property<string>("Username")
                     .IsRequired()
                     .HasColumnType("text");
 
                 b.HasKey("Id");
 
-                b.HasIndex("Email")
+                b.HasIndex("Username")
                     .IsUnique();
 
                 b.ToTable("Users");

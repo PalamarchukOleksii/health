@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace HealthApi.Data.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261230104411_AddRoutines")]
-partial class _20261230104411_AddRoutines
+[Migration("20261230121540_Init")]
+partial class _20261230121540_Init
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,26 +26,26 @@ partial class _20261230104411_AddRoutines
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
+        modelBuilder.Entity("HealthApi.Data.Models.BodyWeight", b =>
             {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("RecordedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<Guid>("UserId")
                     .HasColumnType("uuid");
 
-                b.Property<int?>("CarbohydratesGrams")
-                    .HasColumnType("integer");
+                b.Property<decimal>("WeightKg")
+                    .HasColumnType("numeric");
 
-                b.Property<int?>("FatGrams")
-                    .HasColumnType("integer");
+                b.HasKey("Id");
 
-                b.Property<int?>("ProteinGrams")
-                    .HasColumnType("integer");
+                b.HasIndex("UserId");
 
-                b.Property<int?>("WaterMl")
-                    .HasColumnType("integer");
-
-                b.HasKey("UserId");
-
-                b.ToTable("DailyGoals");
+                b.ToTable("BodyWeights");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Exercise", b =>
@@ -169,6 +169,45 @@ partial class _20261230104411_AddRoutines
                 b.ToTable("FoodIntakes");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.FoodPortion", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("FoodId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Name")
+                    .HasColumnType("text");
+
+                b.Property<int>("Grams")
+                    .HasColumnType("integer");
+
+                b.HasKey("UserId", "FoodId", "Name");
+
+                b.HasIndex("FoodId");
+
+                b.ToTable("FoodPortions");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RecipeIngredient", b =>
+            {
+                b.Property<Guid>("RecipeId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("FoodId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("QuantityGrams")
+                    .HasColumnType("integer");
+
+                b.HasKey("RecipeId", "FoodId");
+
+                b.HasIndex("FoodId");
+
+                b.ToTable("RecipeIngredients");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
             {
                 b.Property<Guid>("Id")
@@ -247,20 +286,71 @@ partial class _20261230104411_AddRoutines
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<string>("Email")
+                b.Property<string>("PasswordHash")
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<string>("PasswordHash")
+                b.Property<string>("Username")
                     .IsRequired()
                     .HasColumnType("text");
 
                 b.HasKey("Id");
 
-                b.HasIndex("Email")
+                b.HasIndex("Username")
                     .IsUnique();
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.UserGoals", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("date");
+
+                b.Property<int?>("CarbohydratesGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("FatGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("ProteinGrams")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("WaterMl")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("WeightKg")
+                    .HasColumnType("numeric");
+
+                b.HasKey("UserId", "StartDate");
+
+                b.ToTable("Goals");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.UserSession", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ExpiresAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RefreshTokenHash")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Sessions");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.UserSettings", b =>
@@ -277,6 +367,10 @@ partial class _20261230104411_AddRoutines
 
                 b.Property<bool>("SwipeLeftDeletes")
                     .HasColumnType("boolean");
+
+                b.Property<string>("Theme")
+                    .IsRequired()
+                    .HasColumnType("text");
 
                 b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Widgets", "HealthApi.Data.Models.UserSettings.Widgets#GlanceWidget", b1 =>
                     {
@@ -312,6 +406,13 @@ partial class _20261230104411_AddRoutines
                 b.Property<int>("AmountMl")
                     .HasColumnType("integer");
 
+                b.Property<string>("Drink")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("HydrationPercent")
+                    .HasColumnType("integer");
+
                 b.Property<DateTimeOffset>("RecordedAtUtc")
                     .HasColumnType("timestamp with time zone");
 
@@ -334,9 +435,6 @@ partial class _20261230104411_AddRoutines
                 b.Property<DateTimeOffset?>("FinishedAtUtc")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<Guid?>("RoutineId")
-                    .HasColumnType("uuid");
-
                 b.Property<DateTimeOffset>("StartedAtUtc")
                     .HasColumnType("timestamp with time zone");
 
@@ -344,8 +442,6 @@ partial class _20261230104411_AddRoutines
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
-
-                b.HasIndex("RoutineId");
 
                 b.HasIndex("UserId");
 
@@ -360,6 +456,9 @@ partial class _20261230104411_AddRoutines
 
                 b.Property<Guid>("ExerciseId")
                     .HasColumnType("uuid");
+
+                b.Property<bool>("IsPlanned")
+                    .HasColumnType("boolean");
 
                 b.Property<int>("Order")
                     .HasColumnType("integer");
@@ -388,11 +487,11 @@ partial class _20261230104411_AddRoutines
                 b.ToTable("WorkoutSets");
             });
 
-        modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
+        modelBuilder.Entity("HealthApi.Data.Models.BodyWeight", b =>
             {
                 b.HasOne("HealthApi.Data.Models.User", "User")
-                    .WithOne()
-                    .HasForeignKey("HealthApi.Data.Models.DailyGoals", "UserId")
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -454,6 +553,44 @@ partial class _20261230104411_AddRoutines
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.FoodPortion", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.Food", "Food")
+                    .WithMany()
+                    .HasForeignKey("FoodId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Food");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RecipeIngredient", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.Food", "Food")
+                    .WithMany()
+                    .HasForeignKey("FoodId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("HealthApi.Data.Models.Food", "Recipe")
+                    .WithMany("Ingredients")
+                    .HasForeignKey("RecipeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Food");
+
+                b.Navigation("Recipe");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
             {
                 b.HasOne("HealthApi.Data.Models.User", "User")
@@ -495,6 +632,28 @@ partial class _20261230104411_AddRoutines
                 b.Navigation("RoutineExercise");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.UserGoals", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.UserSession", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.UserSettings", b =>
             {
                 b.HasOne("HealthApi.Data.Models.User", "User")
@@ -519,18 +678,11 @@ partial class _20261230104411_AddRoutines
 
         modelBuilder.Entity("HealthApi.Data.Models.Workout", b =>
             {
-                b.HasOne("HealthApi.Data.Models.Routine", "Routine")
-                    .WithMany()
-                    .HasForeignKey("RoutineId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
                 b.HasOne("HealthApi.Data.Models.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
-
-                b.Navigation("Routine");
 
                 b.Navigation("User");
             });
@@ -557,6 +709,8 @@ partial class _20261230104411_AddRoutines
         modelBuilder.Entity("HealthApi.Data.Models.Food", b =>
             {
                 b.Navigation("FoodIntakes");
+
+                b.Navigation("Ingredients");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
