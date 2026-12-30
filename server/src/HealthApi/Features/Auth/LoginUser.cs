@@ -28,13 +28,7 @@ public static class LoginUser
             .ExecuteDeleteAsync(ct);
 
         var refreshToken = RefreshToken.Create(Guid.NewGuid());
-        db.Sessions.Add(new UserSession
-        {
-            Id = refreshToken.SessionId,
-            UserId = user.Id,
-            RefreshTokenHash = refreshToken.Hash,
-            ExpiresAtUtc = tokens.RefreshExpiresAt()
-        });
+        db.Sessions.Add(refreshToken.ToSession(user.Id, tokens.RefreshExpiresAt()));
         await db.SaveChangesAsync(ct);
 
         return Results.Ok(new

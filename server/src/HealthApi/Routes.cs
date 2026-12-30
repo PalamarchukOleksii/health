@@ -72,6 +72,8 @@ public static class Routes
 
         auth.MapPost("/register", RegisterUser.Handle);
         auth.MapPost("/login", LoginUser.Handle);
+        auth.MapPut("/password", ChangePassword.Handle).RequireAuthorization();
+        auth.MapGet("/export", ExportData.Handle).RequireAuthorization();
         auth.MapDelete("/account", DeleteAccount.Handle).RequireAuthorization();
 
         auth.MapPost("/refresh", RefreshSession.Handle).DisableRateLimiting();
@@ -86,7 +88,7 @@ public static class Routes
         foods.MapGet("", GetFoods.Handle);
         foods.MapGet("/{id:guid}", GetFood.Handle);
         foods.MapPost("", CreateFood.Handle);
-        foods.MapPost("/label", ScanLabel.Handle);
+        foods.MapPost("/label", ScanLabel.Handle).RequireRateLimiting("label");
         foods.MapPut("/{id:guid}", UpdateFood.Handle);
         foods.MapDelete("/{id:guid}", DeleteFood.Handle);
         foods.MapPut("/{id:guid}/favorite", AddFavoriteFood.Handle);

@@ -1,6 +1,7 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
+using HealthApi.Data.Models;
 
 namespace HealthApi.Common;
 
@@ -13,6 +14,9 @@ public record RefreshToken(Guid SessionId, string Secret)
 
     public static RefreshToken? Parse(string token) =>
         token.Split('.') is [var id, var secret] && Guid.TryParse(id, out var sessionId) ? new RefreshToken(sessionId, secret) : null;
+
+    public UserSession ToSession(Guid userId, DateTimeOffset expiresAtUtc) =>
+        new() { Id = SessionId, UserId = userId, RefreshTokenHash = Hash, ExpiresAtUtc = expiresAtUtc };
 
     public override string ToString() => $"{SessionId}.{Secret}";
 }
