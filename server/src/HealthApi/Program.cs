@@ -4,6 +4,7 @@ using HealthApi;
 using HealthApi.Common;
 using HealthApi.Data;
 using HealthApi.Data.Seed;
+using HealthApi.Features.Auth;
 using HealthApi.Features.Foods;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OpenApi;
@@ -103,7 +104,16 @@ builder.Services.AddHealthChecks()
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
-  scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+{
+  var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+  db.Database.Migrate();
+
+  if (args is ["reset-password", var username])
+  {
+    Console.WriteLine(await ResetPassword.Handle(username, db));
+    return;
+  }
+}
 
 if (app.Environment.IsDevelopment())
 {
