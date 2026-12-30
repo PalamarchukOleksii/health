@@ -130,6 +130,7 @@ public static class Routes
             .WithTags("Workouts");
 
         workouts.MapGet("", GetWorkouts.Handle);
+        workouts.MapGet("/total", GetTotalWorkouts.Handle);
         workouts.MapGet("/{id:guid}", GetWorkout.Handle);
         workouts.MapPost("", StartWorkout.Handle);
         workouts.MapPost("/{id:guid}/finish", FinishWorkout.Handle);

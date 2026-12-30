@@ -9,11 +9,14 @@ public record UserTimeZone(TimeZoneInfo Zone)
         return result is not null;
     }
 
-    public (DateTimeOffset StartUtc, DateTimeOffset EndUtc) Day(DateOnly? date)
+    // The given number of days, ending with the date.
+    public (DateTimeOffset StartUtc, DateTimeOffset EndUtc) Days(DateOnly? date, int days = 1)
     {
-        var day = date ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Zone).DateTime);
-        return (StartUtc(day), StartUtc(day.AddDays(1)));
+        var last = date ?? DateOf(DateTimeOffset.UtcNow);
+        return (StartUtc(last.AddDays(1 - days)), StartUtc(last.AddDays(1)));
     }
+
+    public DateOnly DateOf(DateTimeOffset time) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, Zone).DateTime);
 
     private DateTimeOffset StartUtc(DateOnly day)
     {

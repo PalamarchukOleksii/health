@@ -12,9 +12,9 @@ public class WaterIntake
     public Guid UserId { get; set; }
     public virtual User User { get; set; } = null!;
 
-    public static Expression<Func<WaterIntake, bool>> RecordedOn(DateOnly? date, UserTimeZone timeZone)
+    public static Expression<Func<WaterIntake, bool>> RecordedOn(DateOnly? date, UserTimeZone timeZone, int days = 1)
     {
-        var (startUtc, endUtc) = timeZone.Day(date);
+        var (startUtc, endUtc) = timeZone.Days(date, days);
         return w => w.RecordedAtUtc >= startUtc && w.RecordedAtUtc < endUtc;
     }
 }

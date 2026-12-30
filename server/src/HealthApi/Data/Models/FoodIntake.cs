@@ -20,9 +20,9 @@ public class FoodIntake
     public virtual User User { get; set; } = null!;
     public virtual Food Food { get; set; } = null!;
 
-    public static Expression<Func<FoodIntake, bool>> RecordedOn(DateOnly? date, UserTimeZone timeZone)
+    public static Expression<Func<FoodIntake, bool>> RecordedOn(DateOnly? date, UserTimeZone timeZone, int days = 1)
     {
-        var (startUtc, endUtc) = timeZone.Day(date);
+        var (startUtc, endUtc) = timeZone.Days(date, days);
         return f => f.RecordedAtUtc >= startUtc && f.RecordedAtUtc < endUtc;
     }
 }
