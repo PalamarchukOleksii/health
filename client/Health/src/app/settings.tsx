@@ -14,10 +14,10 @@ import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
 const GROUPS: { title: string; links: { title: string; href: Href }[] }[] = [
+  { title: 'Goals', links: [{ title: 'Weight, water and nutrients', href: '/goals' }] },
   {
-    title: 'Nutrition',
+    title: 'Food and water',
     links: [
-      { title: 'Goals', href: '/goals' },
       { title: 'My foods and recipes', href: '/foods' },
       { title: 'Quick water amounts', href: '/quick-water' },
     ],
@@ -55,9 +55,11 @@ export default function Settings() {
               ))}
             </FieldGroup.Section>
           ))}
+          <FieldGroup.Section title="Server">
+            <ListItem supportingText={error ? 'Unreachable' : (health?.status ?? 'Loading...')}>{getServer()}</ListItem>
+          </FieldGroup.Section>
           <FieldGroup.Section title="Account">
             <ListItem supportingText={username}>Signed in as</ListItem>
-            <ListItem supportingText={`${getServer()}\n${error ? 'Unreachable' : (health?.status ?? 'Loading...')}`}>Server</ListItem>
             <ListItem onPress={logout}>Log out</ListItem>
             <ListItem onPress={() => setDeleting(true)}>Delete account</ListItem>
           </FieldGroup.Section>
