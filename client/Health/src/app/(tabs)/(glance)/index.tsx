@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { Text } from 'react-native';
 
-import { getGoals } from '@/api/goals';
+import { getGoals, goalsOn } from '@/api/goals';
 import { Button } from '@/components/Button';
 import { getWidgetData, GlanceWidget } from '@/components/GlanceWidget';
 import { TabScreen } from '@/components/TabScreen';
@@ -12,8 +12,8 @@ import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
 async function getData(widgets: Widget[]) {
-  const [goals, results] = await Promise.all([getGoals(), Promise.all(widgets.map(getWidgetData))]);
-  return { goals, results };
+  const [history, results] = await Promise.all([getGoals(), Promise.all(widgets.map(getWidgetData))]);
+  return { goals: goalsOn(history), results };
 }
 
 export default function AtAGlance() {

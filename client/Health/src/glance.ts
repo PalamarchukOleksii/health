@@ -54,6 +54,7 @@ export const WIDGET_TYPES: Record<WidgetType, { title: string; oneDay: string; i
     data: (days) => [
       { key: 'weight', label: days === 1 ? 'Weight' : 'Average weight' },
       { key: 'change', label: days === 1 ? 'Change since the one before' : 'Change in the period' },
+      { key: 'left', label: 'Difference to goal' },
       ...(days === 1 ? [{ key: 'date', label: 'Date' }] : []),
     ],
   },

@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 
-import { deleteGoals, getGoals, goalCalories, goalGrams, goalPercents, NUTRIENTS, setGoals, type NutrientGoals } from '@/api/goals';
+import { getGoals, goalCalories, goalGrams, goalPercents, goalsOn, NUTRIENTS, setGoals, type NutrientGoals } from '@/api/goals';
 import { Button } from '@/components/Button';
 import { Choice } from '@/components/Choice';
 import { Input } from '@/components/Input';
+import { toNumber } from '@/number';
 import { useStyles } from '@/styles';
 
 const NO_NUTRIENTS: NutrientGoals = { proteinGrams: null, carbohydratesGrams: null, fatGrams: null };
+const NO_GOALS = { ...NO_NUTRIENTS, waterMl: null, weightKg: null };
 
 const toText = (goal: number | null) => String(goal ?? '');
 const toGoal = (text: string) => (text.trim() ? Number(text) : null);
@@ -16,6 +18,7 @@ const toGoal = (text: string) => (text.trim() ? Number(text) : null);
 export default function GoalsForm() {
   const { styles } = useStyles();
   const [water, setWater] = useState<number | null>(null);
+  const [weight, setWeight] = useState('');
   const [grams, setGrams] = useState(NO_NUTRIENTS);
   const [byPercent, setByPercent] = useState(false);
   const [calories, setCalories] = useState<number | null>(null);
@@ -25,11 +28,12 @@ export default function GoalsForm() {
 
   useEffect(() => {
     getGoals()
-      .then((goals) => {
-        if (!goals) return;
-        const { waterMl, ...nutrients } = goals;
-        setHasGoals(true);
+      .then((history) => {
+        const { waterMl, weightKg, proteinGrams, carbohydratesGrams, fatGrams } = goalsOn(history) ?? NO_GOALS;
+        const nutrients = { proteinGrams, carbohydratesGrams, fatGrams };
+        setHasGoals([waterMl, weightKg, ...Object.values(nutrients)].some((goal) => goal !== null));
         setWater(waterMl);
+        setWeight(toText(weightKg));
         setGrams(nutrients);
       })
       .catch((e: Error) => setError(e.message));
@@ -54,6 +58,7 @@ export default function GoalsForm() {
 
   const save = () => {
     const goals = { waterMl: water, ...grams };
+    const weightKg = weight.trim() ? toNumber(weight) : null;
     const values = Object.values(goals).filter((goal) => goal !== null);
     const used = Object.values(percents).filter((percent) => percent !== null);
     const percentTotal = used.reduce((sum, percent) => sum + percent, 0);
@@ -64,8 +69,10 @@ export default function GoalsForm() {
       setError(`Percentages add up to ${percentTotal}, not 100.`);
     } else if (!values.every(Number.isInteger)) {
       setError('Enter whole numbers.');
+    } else if (Number.isNaN(weightKg)) {
+      setError('Enter a number for the weight.');
     } else {
-      leave(values.length > 0 ? setGoals(goals) : deleteGoals());
+      leave(setGoals({ ...goals, weightKg }));
     }
   };
 
@@ -75,7 +82,8 @@ export default function GoalsForm() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <Text style={styles.muted}>Goals are optional. Leave a field empty for no goal.</Text>
+      <Text style={styles.muted}>Goals are optional. Leave a field empty for no goal. Changes count from today, past days keep their goals.</Text>
+      <Input label="Body weight" unit="kg" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
       {input('water', 'Water per day', 'ml', water, setWater)}
       <Choice
         options={[
@@ -95,7 +103,7 @@ export default function GoalsForm() {
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Button label="Save" onPress={save} />
       {hasGoals && (
-        <Button variant="text" destructive label="Remove all goals" onPress={() => leave(deleteGoals())} />
+        <Button variant="text" destructive label="Remove all goals" onPress={() => leave(setGoals(NO_GOALS))} />
       )}
     </ScrollView>
   );

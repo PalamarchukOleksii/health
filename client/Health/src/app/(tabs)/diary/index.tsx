@@ -1,3 +1,4 @@
+import { MenuView } from '@expo/ui/community/menu';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { Text, View } from 'react-native';
 
 import { copyFood, deleteFoodIntake, formatCalories, formatMacros, getFoodIntakes, MEALS, nutritionFor, sumNutrition, updateFoodIntake, type FoodIntake } from '@/api/diary';
 import { setFavorite } from '@/api/foods';
-import { getCalorieGoal, getGoals } from '@/api/goals';
+import { getCalorieGoal, getGoals, goalsOn } from '@/api/goals';
 import { AmountDialog } from '@/components/AmountDialog';
 import { Button } from '@/components/Button';
 import { CopyDialog } from '@/components/CopyDialog';
@@ -23,7 +24,7 @@ const NO_FOOD: FoodIntake[] = [];
 export default function Diary() {
   const { colors, styles } = useStyles();
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getFoodIntakes, NO_FOOD);
-  const { data: goals } = useLoad(getGoals);
+  const goals = goalsOn(useLoad(getGoals).data, daysAgo);
   const [editing, setEditing] = useState<FoodIntake>();
   const [copying, setCopying] = useState<{ title: string; meal?: number }>();
   const [hiddenMeals, setHiddenMeals] = useState<number[]>([]);
@@ -42,6 +43,9 @@ export default function Diary() {
   const toggleFavorite = ({ foodId, isFavorite }: FoodIntake) =>
     run(setFavorite(foodId!, !isFavorite), () => setEditing((entry) => entry && { ...entry, isFavorite: !isFavorite }));
 
+  const saveAsRecipe = (meal: number, foods: FoodIntake[]) =>
+    router.push({ pathname: '/recipe', params: { date: isoDate(daysAgo), meal, ...(foods.some((food) => !food.foodId) && { quick: 'true' }) } });
+
   const copy = (to: Date) => {
     const day = daysSince(to);
     setCopying(undefined);
@@ -59,18 +63,17 @@ export default function Diary() {
       goTo={goTo}
       refresh={refresh}>
       {!!error && !editing && <Text style={styles.error}>{error}</Text>}
-      <Button variant="outlined" label="Nutrition charts" onPress={() => router.push({ pathname: '/progress', params: { type: 'caloriesChart' } })} />
       {meals.map(({ title, meal, foods, hidden }) => (
-        <View key={title} style={styles.list}>
-          <View style={[styles.row, { paddingVertical: 8 }]}>
+        <View key={title} style={styles.group}>
+          <View style={[styles.groupRow, styles.row, { gap: 12 }]}>
             {foods.length > 0 ? (
-              <Pressable style={[styles.row, { flex: 1 }]} accessibilityRole="button" accessibilityState={{ expanded: !hidden }} onPress={() => toggle(meal)}>
+              <Pressable style={[styles.row, { flex: 1, gap: 12 }]} accessibilityRole="button" accessibilityState={{ expanded: !hidden }} onPress={() => toggle(meal)}>
                 <SymbolView
                   name={hidden ? { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } : { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }}
                   tintColor={colors.placeholder}
                 />
                 <View style={{ flex: 1 }}>
-                  <View style={styles.row}>
+                  <View style={[styles.row, { flexWrap: 'wrap', rowGap: 0 }]}>
                     <Text style={styles.heading}>{title}</Text>
                     <Text style={styles.heading}>{formatCalories(sumNutrition(foods))}</Text>
                   </View>
@@ -81,9 +84,13 @@ export default function Diary() {
               <Text style={styles.heading}>{title}</Text>
             )}
             {foods.length > 0 && (
-              <Pressable accessibilityRole="button" accessibilityLabel={`Copy ${title}`} hitSlop={8} onPress={() => setCopying({ title: `Copy ${title}`, meal })}>
-                <SymbolView name={{ ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' }} tintColor={colors.placeholder} />
-              </Pressable>
+              <MenuView
+                actions={[{ id: 'copy', title: 'Copy to another day' }, ...(foods.some((food) => food.foodId) ? [{ id: 'recipe', title: 'Save as recipe' }] : [])]}
+                onPressAction={({ nativeEvent }) => (nativeEvent.event === 'copy' ? setCopying({ title: `Copy ${title}`, meal }) : saveAsRecipe(meal, foods))}>
+                <View accessible accessibilityRole="button" accessibilityLabel={`More for ${title}`} style={{ paddingVertical: 8 }}>
+                  <SymbolView name={{ ios: 'ellipsis', android: 'more_vert', web: 'more_vert' }} tintColor={colors.placeholder} />
+                </View>
+              </MenuView>
             )}
             <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${title}`} hitSlop={12} onPress={() => router.push({ pathname: '/log-food', params: { meal, daysAgo } })}>
               <SymbolView name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }} size={28} tintColor={colors.primary} />
@@ -98,13 +105,6 @@ export default function Diary() {
               onDelete={() => run(deleteFoodIntake(food.id))}
             />
           ))}
-          {!hidden && foods.some((food) => food.foodId) && (
-            <Button
-              variant="text"
-              label="Save as recipe"
-              onPress={() => router.push({ pathname: '/recipe', params: { date: isoDate(daysAgo), meal, ...(foods.some((food) => !food.foodId) && { quick: 'true' }) } })}
-            />
-          )}
         </View>
       ))}
       {entries.length > 0 && <Button variant="text" label="Copy day" onPress={() => setCopying({ title: 'Copy day' })} />}

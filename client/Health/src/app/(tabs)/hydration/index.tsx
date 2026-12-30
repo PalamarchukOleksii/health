@@ -1,8 +1,7 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { getGoals } from '@/api/goals';
+import { getGoals, goalsOn } from '@/api/goals';
 import { deleteWater, DRINKS, getWater, hydration, trackWater, updateWater, type WaterIntake } from '@/api/water';
 import { AmountDialog } from '@/components/AmountDialog';
 import { Button } from '@/components/Button';
@@ -35,7 +34,7 @@ function DrinkRow({ drink, onChange }: { drink: string; onChange: (drink: string
 export default function Hydration() {
   const { styles } = useStyles();
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getWater, NO_WATER);
-  const goal = useLoad(getGoals).data?.waterMl;
+  const goal = goalsOn(useLoad(getGoals).data, daysAgo)?.waterMl;
   const { quickWaterMl } = useSettings();
   const [amount, setAmount] = useState('');
   const [drink, setDrink] = useState('Water');
@@ -56,24 +55,25 @@ export default function Hydration() {
 
   return (
     <DayScreen icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={total} goal={goal} unit="ml" daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
-      <DrinkRow drink={drink} onChange={setDrink} />
-      <View style={styles.chips}>
-        {quickWaterMl.map((ml) => (
-          <Button key={ml} compact variant="outlined" label={`+${ml} ml`} onPress={() => add(ml)} />
-        ))}
-      </View>
-      <View style={styles.row}>
-        <Input style={{ flex: 1 }} unit="ml" label="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
-        <Button label="Add" compact onPress={() => add(Number(amount), () => setAmount(''))} />
+      <View style={[styles.card, { gap: 16 }]}>
+        <DrinkRow drink={drink} onChange={setDrink} />
+        <View style={styles.chips}>
+          {quickWaterMl.map((ml) => (
+            <Button key={ml} compact variant="outlined" label={`+${ml} ml`} onPress={() => add(ml)} />
+          ))}
+        </View>
+        <View style={styles.row}>
+          <Input style={{ flex: 1 }} unit="ml" label="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
+          <Button label="Add" compact onPress={() => add(Number(amount), () => setAmount(''))} />
+        </View>
       </View>
       {!!error && !editing && <Text style={styles.error}>{error}</Text>}
-      <Button variant="outlined" label="Water chart" onPress={() => router.push({ pathname: '/progress', params: { type: 'waterChart' } })} />
-      <View style={styles.list}>
+      <View style={styles.group}>
         {entries.map((entry) => (
           <EntryRow
             key={entry.id}
             title={`${entry.drink} · ${entry.amountMl.toLocaleString()} ml`}
-            detail={`${formatTime(entry.recordedAtUtc)}${entry.hydrationPercent === 100 ? '' : ` · counts as ${Math.round(hydration(entry)).toLocaleString()} ml of water`}`}
+            detail={`${formatTime(entry.recordedAtUtc)}${entry.hydrationPercent === 100 ? '' : ` · counts as ${Math.round(hydration(entry)).toLocaleString()}\u00a0ml`}`}
             onEdit={() => edit(entry)}
             onDelete={() => run(deleteWater(entry.id))}
           />

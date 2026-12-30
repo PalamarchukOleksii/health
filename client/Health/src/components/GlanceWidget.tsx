@@ -5,7 +5,7 @@ import { getChart } from '@/api/charts';
 import { getFoodTotal } from '@/api/diary';
 import { getCalorieGoal, NUTRIENTS, type Goals } from '@/api/goals';
 import { getWaterTotal } from '@/api/water';
-import { formatChange, getWeights, weightDate, weightSummary } from '@/api/weight';
+import { formatChange, getWeights, weightDate, weightGoalText, weightSummary } from '@/api/weight';
 import { formatMinutes, getWorkout, getWorkouts, getWorkoutTotal, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
 import { Chart } from '@/components/Chart';
 import { Metric } from '@/components/Metric';
@@ -43,8 +43,7 @@ export async function getWidgetData({ id, type, days, shown }: Widget) {
   };
 }
 
-function goalText(total: number, goal: number | null | undefined, unit: string, days: number) {
-  if (!goal) return 'No goal set';
+function goalText(total: number, goal: number, unit: string, days: number) {
   const left = Math.round(goal - total);
   if (days > 1 && left < 0) return `${(-left).toLocaleString()} ${unit} above goal`;
   if (left <= 0) return 'Goal reached';
@@ -66,13 +65,15 @@ export function GlanceWidget({ shown, data, goals }: Props) {
 
   if (chart) return 'muscles' in chart ? <MuscleChart {...chart} /> : <Chart {...chart} />;
 
+  const goal = food ? getCalorieGoal(goals) : water ? goals?.waterMl : goals?.weightKg;
+  if (!goal && shown.every((key) => key === 'left')) return null;
+
   if (food) {
-    const goal = getCalorieGoal(goals);
     return (
       <Pressable style={styles.hero} accessibilityRole="button" onPress={() => router.navigate('/diary')}>
         {average}
         {shows('calories') && <Metric icon={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }} total={food.calories} goal={goal} unit="kcal" size={160} />}
-        {shows('left') && heroText(goalText(food.calories, goal, 'kcal', days))}
+        {!!goal && shows('left') && heroText(goalText(food.calories, goal, 'kcal', days))}
         {NUTRIENTS.some(({ key }) => shows(key)) && <Nutrients total={food} goals={goals} shown={shown} />}
       </Pressable>
     );
@@ -82,8 +83,8 @@ export function GlanceWidget({ shown, data, goals }: Props) {
     return (
       <Pressable style={styles.hero} accessibilityRole="button" onPress={() => router.navigate('/hydration')}>
         {average}
-        {shows('amount') && <Metric icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={water.amountMl} goal={goals?.waterMl} unit="ml" size={160} />}
-        {shows('left') && heroText(goalText(water.amountMl, goals?.waterMl, 'ml', days))}
+        {shows('amount') && <Metric icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={water.amountMl} goal={goal} unit="ml" size={160} />}
+        {!!goal && shows('left') && heroText(goalText(water.amountMl, goal, 'ml', days))}
       </Pressable>
     );
   }
@@ -97,6 +98,7 @@ export function GlanceWidget({ shown, data, goals }: Props) {
             {days > 1 && heroText(`Last ${days} days`)}
             {shows('weight') && <Metric icon={{ ios: 'scalemass.fill', android: 'monitor_weight', web: 'monitor_weight' }} total={weight.weightKg} digits={1} unit="kg" size={160} />}
             {shows('change') && weight.changeKg !== undefined && heroText(formatChange(weight.changeKg))}
+            {!!goal && shows('left') && heroText(weightGoalText(weight.weightKg, goal))}
             {days === 1 && shows('date') && heroText(weightDate(weight.latest))}
           </>
         )}
@@ -106,31 +108,31 @@ export function GlanceWidget({ shown, data, goals }: Props) {
 
   if (workouts) {
     return (
-      <Pressable style={[styles.card, styles.list]} accessibilityRole="button" onPress={() => router.navigate('/workouts')}>
-        <Text style={styles.muted}>Workouts, last {days} days</Text>
+      <Pressable style={[styles.hero, styles.list]} accessibilityRole="button" onPress={() => router.navigate('/workouts')}>
+        <Text style={styles.heroText}>Workouts, last {days} days</Text>
         <View style={styles.row}>
           {shows('workouts') && (
-            <Text style={styles.heading}>
+            <Text style={[styles.heading, styles.heroHeading]}>
               {workouts.workouts} {workouts.workouts === 1 ? 'workout' : 'workouts'}
             </Text>
           )}
-          {shows('duration') && <Text style={styles.heading}>{formatMinutes(workouts.minutes)}</Text>}
+          {shows('duration') && <Text style={[styles.heading, styles.heroHeading]}>{formatMinutes(workouts.minutes)}</Text>}
         </View>
-        {shows('sets', 'reps', 'weightKg') && <WorkoutTotals totals={workouts} shown={shown} />}
+        {shows('sets', 'reps', 'weightKg') && <WorkoutTotals hero totals={workouts} shown={shown} />}
       </Pressable>
     );
   }
 
   return (
     latest && (
-      <Pressable style={[styles.card, styles.list]} accessibilityRole="button" onPress={() => router.push({ pathname: '/workout', params: { id: latest.id } })}>
-        <Text style={styles.muted}>Latest workout</Text>
+      <Pressable style={[styles.hero, styles.list]} accessibilityRole="button" onPress={() => router.push({ pathname: '/workout', params: { id: latest.id } })}>
+        <Text style={styles.heroText}>Latest workout</Text>
         <View style={styles.row}>
-          {shows('date') && <Text style={styles.heading}>{workoutDate(latest)}</Text>}
-          {shows('duration') && <Text style={styles.heading}>{workoutDuration(latest, now)}</Text>}
+          {shows('date') && <Text style={[styles.heading, styles.heroHeading]}>{workoutDate(latest)}</Text>}
+          {shows('duration') && <Text style={[styles.heading, styles.heroHeading]}>{workoutDuration(latest, now)}</Text>}
         </View>
-        {shows('time') && <Text style={styles.muted}>{workoutTime(latest)}</Text>}
-        {shows('sets', 'reps', 'weightKg') && <WorkoutTotals totals={sumSets(latest.sets)} shown={shown} />}
+        {shows('time') && <Text style={styles.heroText}>{workoutTime(latest)}</Text>}
+        {shows('sets', 'reps', 'weightKg') && <WorkoutTotals hero totals={sumSets(latest.sets)} shown={shown} />}
       </Pressable>
     )
   );

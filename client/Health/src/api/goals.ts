@@ -1,11 +1,15 @@
 import { request } from '@/api/client';
+import { isoDate } from '@/day';
 
 export type NutrientGoals = { proteinGrams: number | null; carbohydratesGrams: number | null; fatGrams: number | null };
-export type Goals = NutrientGoals & { waterMl: number | null };
+export type Goals = NutrientGoals & { waterMl: number | null; weightKg: number | null };
+export type DatedGoals = Goals & { startDate: string };
 
-export const getGoals = () => request<Goals | undefined>('/goals');
-export const setGoals = (goals: Goals) => request('/goals', 'PUT', goals);
-export const deleteGoals = () => request('/goals', 'DELETE');
+export const getGoals = () => request<DatedGoals[]>('/goals');
+export const setGoals = (goals: Goals) => request(`/goals?date=${isoDate(0)}`, 'PUT', goals);
+
+// Days before the first goals use those too.
+export const goalsOn = (history: DatedGoals[] = [], daysAgo = 0) => history.filter(({ startDate }) => startDate <= isoDate(daysAgo)).at(-1) ?? history.at(0);
 
 // Only grams are saved, calories and percentages are calculated from them.
 export const NUTRIENTS = [

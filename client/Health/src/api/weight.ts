@@ -31,6 +31,13 @@ export const weightPoints = (weights: BodyWeight[], days: number) =>
     .filter(({ date }) => daysSince(date) < days)
     .reverse();
 
+export function weightGoalText(weightKg: number, goalKg: number) {
+  // Rounded first, so it matches the weight on the screen.
+  const difference = Math.round(Math.round(weightKg * 10) - goalKg * 10) / 10;
+  if (difference === 0) return `Goal of ${goalKg.toLocaleString()} kg reached`;
+  return `${Math.abs(difference).toLocaleString()} kg ${difference > 0 ? 'above' : 'below'} goal of ${goalKg.toLocaleString()} kg`;
+}
+
 export function formatChange(changeKg: number) {
   const rounded = Math.round(changeKg * 10) / 10;
   if (rounded === 0) return 'No change';

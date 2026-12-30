@@ -13,7 +13,7 @@ const shortDate = (date: Date) => date.toLocaleDateString([], { day: 'numeric', 
 const fullDate = (date: Date) => date.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 // With days it has a bar for each of them, otherwise a line from the first point to the last one.
-export function Chart({ title, points, days, unit, digits = 0, goal }: ChartData) {
+export function Chart({ title, points, days, unit, digits = 0, goals = [] }: ChartData) {
   const { colors, styles } = useStyles();
   const [width, setWidth] = useState(0);
   const [selectedTime, setSelectedTime] = useState<number>();
@@ -29,12 +29,21 @@ export function Chart({ title, points, days, unit, digits = 0, goal }: ChartData
     );
   }
 
+  const [start, end] = [points[0].date.getTime(), points.at(-1)!.date.getTime()];
+  // From 0 at the left edge to 1 at the right one.
+  const position = (date: Date) => Math.min(1, Math.max(0, days ? (days - daysSince(date) - 1) / days : (date.getTime() - start) / (end - start || 1)));
+  const goalLines = goals.flatMap(({ from, value }, index) => {
+    const next = goals.at(index + 1);
+    const [left, right] = [position(from), next ? position(next.from) : 1];
+    return value && right > left ? [{ value, left, right }] : [];
+  });
+
   const values = points.map(({ value }) => value);
-  const ticks = chartTicks(days ? 0 : Math.min(...values), Math.max(...values, days ? 10 : -Infinity, goal ?? -Infinity));
+  const goalValues = goalLines.map(({ value }) => value);
+  const ticks = chartTicks(days ? 0 : Math.min(...values, ...goalValues), Math.max(...values, days ? 10 : -Infinity, ...goalValues));
   const [low, high] = [ticks[0], ticks.at(-1)!];
   const y = (value: number) => HEIGHT * (1 - (value - low) / (high - low));
 
-  const [start, end] = [points[0].date.getTime(), points.at(-1)!.date.getTime()];
   const slot = days ? width / days : 0;
   const x = ({ date }: Point) => {
     if (days) return (days - daysSince(date) - 0.5) * slot;
@@ -43,8 +52,9 @@ export function Chart({ title, points, days, unit, digits = 0, goal }: ChartData
   };
 
   const selected = points.find(({ date }) => date.getTime() === selectedTime) ?? points.at(-1)!;
-  const select = (position: number) => {
-    const nearest = points.reduce((best, point) => (Math.abs(x(point) - position) < Math.abs(x(best) - position) ? point : best));
+  const goal = goals.filter(({ from }) => from <= selected.date).at(-1)?.value;
+  const select = (touched: number) => {
+    const nearest = points.reduce((best, point) => (Math.abs(x(point) - touched) < Math.abs(x(best) - touched) ? point : best));
     setSelectedTime(nearest.date.getTime());
   };
 
@@ -97,7 +107,9 @@ export function Chart({ title, points, days, unit, digits = 0, goal }: ChartData
                 />
               );
             })}
-            {!!goal && <View style={[styles.chartGoal, { top: y(goal) - 1 }]} />}
+            {goalLines.map(({ value, left, right }) => (
+              <View key={left} style={[styles.chartGoal, { top: y(value) - 1, left: `${left * 100}%`, right: `${(1 - right) * 100}%` }]} />
+            ))}
             {!days && width > 0 && <View style={[styles.chartDot, { width: DOT + 4, height: DOT + 4, left: x(selected) - DOT / 2 - 2, top: y(selected.value) - DOT / 2 - 2 }]} />}
           </View>
         </Pressable>
