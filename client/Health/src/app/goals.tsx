@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { deleteGoals, getGoals, goalCalories, goalGrams, goalPercents, NUTRIENTS, setGoals, type NutrientGoals } from '@/api/goals';
+import { Choice } from '@/components/Choice';
 import { useStyles } from '@/styles';
 
 const NO_NUTRIENTS: NutrientGoals = { proteinGrams: null, carbohydratesGrams: null, fatGrams: null };
@@ -77,18 +78,14 @@ export default function GoalsForm() {
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Text style={styles.muted}>Goals are optional. Leave a field empty for no goal.</Text>
       {input('water', 'Water, ml per day', water, setWater)}
-      <View style={styles.row}>
-        {[false, true].map((percent) => (
-          <Pressable
-            key={String(percent)}
-            style={[styles.chip, percent === byPercent && { backgroundColor: colors.primary }]}
-            accessibilityRole="button"
-            accessibilityState={{ selected: percent === byPercent }}
-            onPress={() => switchTo(percent)}>
-            <Text style={[styles.chipText, percent === byPercent && { color: colors.onPrimary }]}>{percent ? 'Percent' : 'Grams'}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Choice
+        options={[
+          { value: false, label: 'Grams' },
+          { value: true, label: 'Percent' },
+        ]}
+        value={byPercent}
+        onChange={switchTo}
+      />
       {byPercent && input('calories', 'Total calories, kcal per day', calories, (value) => changePercents(value, percents))}
       {NUTRIENTS.map(({ key, label }) =>
         byPercent
