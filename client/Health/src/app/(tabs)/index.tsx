@@ -6,7 +6,8 @@ import { getGoals } from '@/api/goals';
 import { getWidgetData, GlanceWidget } from '@/components/GlanceWidget';
 import { Pressable } from '@/components/Pressable';
 import { TabScreen } from '@/components/TabScreen';
-import { useWidgets, WIDGET_TYPES, type Widget } from '@/glance';
+import { WIDGET_TYPES, type Widget } from '@/glance';
+import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
@@ -17,7 +18,7 @@ async function getData(widgets: Widget[]) {
 
 export default function AtAGlance() {
   const { styles } = useStyles();
-  const widgets = useWidgets();
+  const { widgets } = useSettings();
   const { data, error, refresh } = useLoad(useCallback(() => getData(widgets), [widgets]));
 
   return (

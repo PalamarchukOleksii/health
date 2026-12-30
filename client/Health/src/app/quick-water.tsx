@@ -4,12 +4,12 @@ import { ScrollView, View } from 'react-native';
 import { AmountDialog } from '@/components/AmountDialog';
 import { Button } from '@/components/Button';
 import { EntryRow } from '@/components/EntryRow';
-import { setQuickWater, useQuickWater } from '@/quickWater';
+import { setQuickWater, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 export default function QuickWater() {
   const { styles } = useStyles();
-  const amounts = useQuickWater();
+  const { quickWaterMl: amounts } = useSettings();
   // 0 is a new amount.
   const [editing, setEditing] = useState<number>();
   const [error, setError] = useState('');

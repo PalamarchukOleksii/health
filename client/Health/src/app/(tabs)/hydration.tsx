@@ -9,7 +9,7 @@ import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
 import { Input } from '@/components/Input';
 import { Pressable } from '@/components/Pressable';
-import { useQuickWater } from '@/quickWater';
+import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
 import { useLoad } from '@/useLoad';
@@ -22,7 +22,7 @@ export default function Hydration() {
   const { styles } = useStyles();
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getWater, NO_WATER);
   const goal = useLoad(getGoals).data?.waterMl;
-  const quickAmounts = useQuickWater();
+  const { quickWaterMl } = useSettings();
   const [amount, setAmount] = useState('');
   const [editing, setEditing] = useState<WaterIntake>();
 
@@ -38,7 +38,7 @@ export default function Hydration() {
       {daysAgo === 0 && (
         <>
           <View style={[styles.row, { flexWrap: 'wrap' }]}>
-            {quickAmounts.map((ml) => (
+            {quickWaterMl.map((ml) => (
               <Pressable key={ml} style={[styles.chip, { flexBasis: '28%' }]} accessibilityRole="button" onPress={() => run(trackWater(ml))}>
                 <Text style={styles.chipText}>+{ml} ml</Text>
               </Pressable>

@@ -1,12 +1,19 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useToken } from '@/session';
+import { loadSettings, resetSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 export default function RootLayout() {
   const token = useToken();
   const { colors } = useStyles();
+
+  useEffect(() => {
+    if (token) loadSettings();
+    else resetSettings();
+  }, [token]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

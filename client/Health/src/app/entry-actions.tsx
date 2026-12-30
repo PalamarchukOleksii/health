@@ -2,18 +2,18 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { Choice } from '@/components/Choice';
 import { EntryRow } from '@/components/EntryRow';
-import { setEntryActions, useEntryActions } from '@/entryActions';
+import { changeSettings, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
-const ACTIONS: { value: 'delete' | 'edit'; label: string }[] = [
-  { value: 'delete', label: 'Delete' },
-  { value: 'edit', label: 'Edit' },
+// The value is whether it deletes.
+const ACTIONS = [
+  { value: true, label: 'Delete' },
+  { value: false, label: 'Edit' },
 ];
 
 export default function EntryActionsSettings() {
   const { styles } = useStyles();
-  const { swipe, left } = useEntryActions();
-  const right = left === 'delete' ? 'edit' : 'delete';
+  const { swipeActions, swipeLeftDeletes } = useSettings();
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
@@ -22,18 +22,18 @@ export default function EntryActionsSettings() {
           { value: false, label: 'Buttons' },
           { value: true, label: 'Swipe' },
         ]}
-        value={swipe}
-        onChange={(value) => setEntryActions({ swipe: value, left })}
+        value={swipeActions}
+        onChange={(value) => changeSettings({ swipeActions: value })}
       />
-      {swipe && (
+      {swipeActions && (
         <>
           <View style={styles.field}>
             <Text style={styles.muted}>Swipe left</Text>
-            <Choice options={ACTIONS} value={left} onChange={(value) => setEntryActions({ swipe, left: value })} />
+            <Choice options={ACTIONS} value={swipeLeftDeletes} onChange={(value) => changeSettings({ swipeLeftDeletes: value })} />
           </View>
           <View style={styles.field}>
             <Text style={styles.muted}>Swipe right</Text>
-            <Choice options={ACTIONS} value={right} onChange={(value) => setEntryActions({ swipe, left: value === 'delete' ? 'edit' : 'delete' })} />
+            <Choice options={ACTIONS} value={!swipeLeftDeletes} onChange={(value) => changeSettings({ swipeLeftDeletes: !value })} />
           </View>
         </>
       )}

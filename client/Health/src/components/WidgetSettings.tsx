@@ -4,7 +4,8 @@ import { Text, View } from 'react-native';
 
 import { Choice } from '@/components/Choice';
 import { EntryActions } from '@/components/EntryActions';
-import { changeWidget, removeWidget, WIDGET_TYPES, type Widget } from '@/glance';
+import { WIDGET_TYPES, type Widget } from '@/glance';
+import { changeWidget, removeWidget } from '@/settings';
 import { useStyles } from '@/styles';
 
 type Props = { widget: Widget; actions: ReactNode };

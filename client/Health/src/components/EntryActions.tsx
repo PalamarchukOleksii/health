@@ -5,7 +5,7 @@ import Swipeable, { SwipeDirection, type SwipeableMethods } from 'react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Pressable } from '@/components/Pressable';
-import { useEntryActions } from '@/entryActions';
+import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 const EDIT_ICON: SymbolViewProps['name'] = { ios: 'pencil', android: 'edit', web: 'edit' };
@@ -17,7 +17,7 @@ type Props = { name: string; onEdit?: () => void; onDelete?: () => unknown; chil
 // Lets an entry be edited and deleted with buttons or by swiping, whichever is chosen in settings.
 export function EntryActions({ name, onEdit, onDelete, children }: Props) {
   const { colors, styles } = useStyles();
-  const { swipe, left } = useEntryActions();
+  const { swipeActions: swipe, swipeLeftDeletes } = useSettings();
   const row = useRef<SwipeableMethods>(null);
   const height = useSharedValue(0);
   const visible = useSharedValue(1);
@@ -59,7 +59,7 @@ export function EntryActions({ name, onEdit, onDelete, children }: Props) {
   });
   const editAction = { run: swipeEdit, icon: EDIT_ICON, color: colors.primary, iconColor: colors.onPrimary };
   const deleteAction = { run: remove, icon: DELETE_ICON, color: colors.error, iconColor: colors.onError };
-  const [onLeft, onRight] = left === 'delete' ? [deleteAction, editAction] : [editAction, deleteAction];
+  const [onLeft, onRight] = swipeLeftDeletes ? [deleteAction, editAction] : [editAction, deleteAction];
 
   const background = ({ run, icon, color, iconColor }: { run?: () => void; icon: SymbolViewProps['name']; color: ColorValue; iconColor: ColorValue }) =>
     run &&

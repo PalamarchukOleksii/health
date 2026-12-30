@@ -4,13 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Pressable } from '@/components/Pressable';
 import { WidgetSettings } from '@/components/WidgetSettings';
-import { addWidget, moveWidget, useWidgets, WIDGET_TYPES, type WidgetType } from '@/glance';
+import { WIDGET_TYPES, type WidgetType } from '@/glance';
+import { addWidget, moveWidget, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 export default function CustomizeGlance() {
   const { colors, styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
-  const widgets = useWidgets();
+  const { widgets } = useSettings();
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.pageContent, { paddingBottom: 16 + bottom }]}>

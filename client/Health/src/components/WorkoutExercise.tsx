@@ -5,14 +5,14 @@ import { Text, View } from 'react-native';
 import { addSet, deleteSet, getPreviousSets, updateSet, type SetInput, type WorkoutSet } from '@/api/workouts';
 import { Button } from '@/components/Button';
 import { SetRow } from '@/components/SetRow';
-import { useEntryActions } from '@/entryActions';
+import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 type Props = { workoutId: string; exerciseId: string; name: string; sets: WorkoutSet[]; actions: ReactNode; onChange: () => Promise<unknown> };
 
 export function WorkoutExercise({ workoutId, exerciseId, name, sets, actions, onChange }: Props) {
   const { styles } = useStyles();
-  const { swipe } = useEntryActions();
+  const { swipeActions: swipe } = useSettings();
   const [previous, setPrevious] = useState<SetInput[]>([]);
   const [error, setError] = useState('');
 
