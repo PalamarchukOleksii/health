@@ -61,6 +61,7 @@ export default function FoodForm() {
         {NUTRIENTS.map(({ key, label }) => (
           <Input key={key} label={`${label} per 100 g`} unit="g" value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
         ))}
+        {id && <Button label="Portions" variant="outlined" onPress={() => router.push({ pathname: '/portions', params: { id } })} />}
         {!!error && <Text style={styles.error}>{error}</Text>}
         <Button label="Save" onPress={save} />
       </ScrollView>

@@ -1,11 +1,12 @@
 import { request } from '@/api/client';
+import type { Portion } from '@/api/foods';
 import { dayQuery, isoDate, parseDate, recordedAt } from '@/day';
 
 // The position is the number the API uses for the meal.
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
 export type Nutrition = { calories: number; proteinGrams: number; carbohydratesGrams: number; fatGrams: number };
-export type FoodIntake = Nutrition & { id: string; foodId: string | null; foodName: string; quantityGrams: number; mealType: number; isFavorite?: boolean };
+export type FoodIntake = Nutrition & { id: string; foodId: string | null; foodName: string; quantityGrams: number; mealType: number; isFavorite?: boolean; portions?: Portion[] };
 
 export const getFoodIntake = (id: string) => request<FoodIntake>(`/food-intakes/${id}`);
 export const getFoodIntakes = (date: string) => request<FoodIntake[]>(`/food-intakes?${dayQuery(date)}`);
