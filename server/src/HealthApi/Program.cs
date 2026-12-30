@@ -4,6 +4,7 @@ using HealthApi;
 using HealthApi.Common;
 using HealthApi.Data;
 using HealthApi.Data.Seed;
+using HealthApi.Features.Foods;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddSingleton<LabelReader>();
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
   ?? throw new InvalidOperationException("Missing Jwt configuration.");

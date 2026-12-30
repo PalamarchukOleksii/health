@@ -86,6 +86,7 @@ public static class Routes
         foods.MapGet("", GetFoods.Handle);
         foods.MapGet("/{id:guid}", GetFood.Handle);
         foods.MapPost("", CreateFood.Handle);
+        foods.MapPost("/label", ScanLabel.Handle);
         foods.MapPut("/{id:guid}", UpdateFood.Handle);
         foods.MapDelete("/{id:guid}", DeleteFood.Handle);
         foods.MapPut("/{id:guid}/favorite", AddFavoriteFood.Handle);
