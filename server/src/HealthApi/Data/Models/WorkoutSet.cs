@@ -6,6 +6,8 @@ public class WorkoutSet
     public Guid WorkoutId { get; set; }
     public Guid ExerciseId { get; set; }
     public int Order { get; set; }
+    public SetType Type { get; set; }
+    public bool ToFailure { get; set; }
     public int Reps { get; set; }
     public decimal WeightKg { get; set; }
 
