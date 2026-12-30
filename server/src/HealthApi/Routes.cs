@@ -72,6 +72,10 @@ public static class Routes
 
         auth.MapPost("/register", RegisterUser.Handle);
         auth.MapPost("/login", LoginUser.Handle);
+        auth.MapDelete("/account", DeleteAccount.Handle).RequireAuthorization();
+
+        auth.MapPost("/refresh", RefreshSession.Handle).DisableRateLimiting();
+        auth.MapPost("/logout", LogoutUser.Handle).DisableRateLimiting();
     }
 
     private static void MapFoodRoutes(this IEndpointRouteBuilder group)
@@ -89,7 +93,6 @@ public static class Routes
         foods.MapPut("/{id:guid}/portions", SetFoodPortions.Handle);
     }
 
-    // A recipe is a food with ingredients, so it is listed, logged and deleted as a food.
     private static void MapRecipeRoutes(this IEndpointRouteBuilder group)
     {
         var recipes = group.MapGroup("/recipes")

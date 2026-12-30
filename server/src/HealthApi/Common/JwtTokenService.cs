@@ -12,12 +12,15 @@ public sealed class JwtOptions
     public required string Issuer { get; init; }
     public required string Audience { get; init; }
     public required string Key { get; init; }
-    public int ExpiresMinutes { get; init; } = 10080;
+    public int ExpiresMinutes { get; init; } = 15;
+    public int RefreshExpiresDays { get; init; } = 60;
 }
 
 public sealed class JwtTokenService(IOptions<JwtOptions> options)
 {
     private readonly JwtOptions _options = options.Value;
+
+    public DateTimeOffset RefreshExpiresAt() => DateTimeOffset.UtcNow.AddDays(_options.RefreshExpiresDays);
 
     public string CreateToken(User user)
     {

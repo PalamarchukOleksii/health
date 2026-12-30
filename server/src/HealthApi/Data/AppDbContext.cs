@@ -6,6 +6,7 @@ namespace HealthApi.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<WaterIntake> WaterIntakes => Set<WaterIntake>();
     public DbSet<BodyWeight> BodyWeights => Set<BodyWeight>();
     public DbSet<FoodIntake> FoodIntakes => Set<FoodIntake>();

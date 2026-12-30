@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230115702_AddGoalsStartDate";
+    public override string LastMigrationId => "20261230120641_AddUserSessions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -332,6 +332,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Goals");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.UserSession", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ExpiresAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RefreshTokenHash")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Sessions");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.UserSettings", b =>
             {
                 b.Property<Guid>("UserId")
@@ -612,6 +635,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.UserGoals", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.UserSession", b =>
             {
                 b.HasOne("HealthApi.Data.Models.User", "User")
                     .WithMany()
