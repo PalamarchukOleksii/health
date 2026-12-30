@@ -14,6 +14,7 @@ function getColors() {
       placeholder: Color.ios.placeholderText,
       border: Color.ios.separator,
       error: Color.ios.systemRed,
+      onError: '#FFFFFF',
     };
   }
 
@@ -29,6 +30,7 @@ function getColors() {
     placeholder: dynamic.onSurfaceVariant,
     border: dynamic.outline,
     error: dynamic.error,
+    onError: dynamic.onError,
   };
 }
 
@@ -56,6 +58,13 @@ function createStyles(_scheme: ColorSchemeName | null) {
     circleHalf: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
     card: { padding: 16, backgroundColor: colors.surface, borderRadius: 12 },
     input: { padding: 14, backgroundColor: colors.surface, fontSize: 16, color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 10 },
+    swipeAction: { width: 80, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+    set: { padding: 8, gap: 4, backgroundColor: colors.background, borderRadius: 12 },
+    setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    setType: { width: 56 },
+    setFailure: { flex: 1, textAlign: 'center', alignItems: 'center' },
+    setLabel: { width: 60, textAlign: 'center' },
+    setInput: { width: 60, borderWidth: 0, paddingVertical: 8, paddingHorizontal: 4, textAlign: 'center' },
     button: { paddingVertical: 14, paddingHorizontal: 24, alignItems: 'center', backgroundColor: colors.primary, borderRadius: 10 },
     buttonText: { fontSize: 16, fontWeight: '600', color: colors.onPrimary },
     chip: { flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.surface, borderRadius: 10 },

@@ -1,29 +1,24 @@
-import { SymbolView } from 'expo-symbols';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { EntryActions } from '@/components/EntryActions';
 import { useStyles } from '@/styles';
 
-type Props = { title: string; detail?: string; onEdit?: () => void; onDelete?: () => void };
+type Props = { title: string; detail?: string; onEdit?: () => void; onDelete?: () => unknown };
 
 export function EntryRow({ title, detail, onEdit, onDelete }: Props) {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
 
   return (
-    <View style={[styles.card, styles.row]}>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.text}>{title}</Text>
-        {!!detail && <Text style={styles.muted}>{detail}</Text>}
-      </View>
-      {onEdit && (
-        <Pressable accessibilityRole="button" accessibilityLabel="Edit" hitSlop={12} onPress={onEdit}>
-          <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} tintColor={colors.placeholder} />
-        </Pressable>
+    <EntryActions name={title} onEdit={onEdit} onDelete={onDelete}>
+      {(buttons) => (
+        <View style={[styles.card, styles.row]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.text}>{title}</Text>
+            {!!detail && <Text style={styles.muted}>{detail}</Text>}
+          </View>
+          {buttons}
+        </View>
       )}
-      {onDelete && (
-        <Pressable accessibilityRole="button" accessibilityLabel="Delete" hitSlop={12} onPress={onDelete}>
-          <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={colors.placeholder} />
-        </Pressable>
-      )}
-    </View>
+    </EntryActions>
   );
 }

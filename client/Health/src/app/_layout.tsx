@@ -25,6 +25,7 @@ export default function RootLayout() {
           <Stack.Screen name="foods" options={{ title: 'My foods' }} />
           <Stack.Screen name="my-exercises" options={{ title: 'My exercises' }} />
           <Stack.Screen name="quick-water" options={{ title: 'Quick water amounts' }} />
+          <Stack.Screen name="entry-actions" options={{ title: 'Edit and delete' }} />
           <Stack.Screen name="food" options={{ title: 'Food' }} />
           <Stack.Screen name="log-food" options={{ title: 'Add food' }} />
           <Stack.Screen name="workout" options={{ title: 'Workout' }} />
