@@ -1,8 +1,9 @@
 import { Stack } from 'expo-router';
 import { useEffect, useLayoutEffect } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { checkSession } from '@/api/client';
 import { useUsername } from '@/session';
 import { loadSettings, resetSettings, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
@@ -15,6 +16,12 @@ export default function RootLayout() {
   useLayoutEffect(() => {
     Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme);
   }, [theme]);
+
+  useEffect(() => {
+    checkSession();
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && checkSession());
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     if (username) loadSettings();

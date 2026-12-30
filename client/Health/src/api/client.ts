@@ -47,12 +47,19 @@ async function refresh(session: Session) {
     if (getSession() === session) setSession(tokens && { ...session, ...tokens });
 }
 
+const renew = (session: Session) => (refreshing ??= refresh(session).finally(() => (refreshing = undefined)));
+
+export function checkSession() {
+    const session = getSession();
+    if (session) renew(session).catch(() => {});
+}
+
 export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
     const session = getSession();
     let response = await send(path, method, body, session?.accessToken);
 
     if (response.status === 401 && session) {
-        if (getSession() === session) await (refreshing ??= refresh(session).finally(() => (refreshing = undefined)));
+        if (getSession() === session) await renew(session);
 
         const renewed = getSession();
         if (renewed?.username !== session.username) throw new Error('Please log in again.');
