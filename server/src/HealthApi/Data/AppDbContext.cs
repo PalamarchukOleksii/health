@@ -13,6 +13,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Exercise> Exercises => Set<Exercise>();
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
+    public DbSet<Routine> Routines => Set<Routine>();
+    public DbSet<RoutineExercise> RoutineExercises => Set<RoutineExercise>();
+    public DbSet<RoutineSet> RoutineSets => Set<RoutineSet>();
     public DbSet<DailyGoals> DailyGoals => Set<DailyGoals>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 
@@ -53,6 +56,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .WithMany(f => f.FoodIntakes)
             .HasForeignKey(f => f.FoodId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RoutineExercise>()
+            .HasKey(e => new { e.RoutineId, e.ExerciseId });
+
+        modelBuilder.Entity<RoutineSet>()
+            .HasOne(s => s.RoutineExercise)
+            .WithMany(e => e.Sets)
+            .HasForeignKey(s => new { s.RoutineId, s.ExerciseId });
 
         modelBuilder.Entity<WorkoutSet>()
             .HasOne(s => s.Exercise)

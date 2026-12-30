@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230103534_AddFavoriteFoods";
+    public override string LastMigrationId => "20261230104916_AddPlannedSets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -171,6 +171,78 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("FoodIntakes");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Routines");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RoutineExercise", b =>
+            {
+                b.Property<Guid>("RoutineId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ExerciseId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Order")
+                    .HasColumnType("integer");
+
+                b.HasKey("RoutineId", "ExerciseId");
+
+                b.HasIndex("ExerciseId");
+
+                b.ToTable("RoutineExercises");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RoutineSet", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ExerciseId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Order")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Reps")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("RoutineId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("ToFailure")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("WeightKg")
+                    .HasColumnType("numeric");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RoutineId", "ExerciseId");
+
+                b.ToTable("RoutineSets");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.User", b =>
             {
                 b.Property<Guid>("Id")
@@ -286,6 +358,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ExerciseId")
                     .HasColumnType("uuid");
 
+                b.Property<bool>("IsPlanned")
+                    .HasColumnType("boolean");
+
                 b.Property<int>("Order")
                     .HasColumnType("integer");
 
@@ -379,6 +454,47 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RoutineExercise", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.Exercise", "Exercise")
+                    .WithMany()
+                    .HasForeignKey("ExerciseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("HealthApi.Data.Models.Routine", "Routine")
+                    .WithMany("Exercises")
+                    .HasForeignKey("RoutineId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Exercise");
+
+                b.Navigation("Routine");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RoutineSet", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.RoutineExercise", "RoutineExercise")
+                    .WithMany("Sets")
+                    .HasForeignKey("RoutineId", "ExerciseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("RoutineExercise");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.UserSettings", b =>
             {
                 b.HasOne("HealthApi.Data.Models.User", "User")
@@ -434,6 +550,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("HealthApi.Data.Models.Food", b =>
             {
                 b.Navigation("FoodIntakes");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
+            {
+                b.Navigation("Exercises");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RoutineExercise", b =>
+            {
+                b.Navigation("Sets");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.User", b =>

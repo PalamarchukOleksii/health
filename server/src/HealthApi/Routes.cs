@@ -3,6 +3,7 @@ using HealthApi.Features.Exercises;
 using HealthApi.Features.FoodIntakes;
 using HealthApi.Features.Foods;
 using HealthApi.Features.Goals;
+using HealthApi.Features.Routines;
 using HealthApi.Features.Settings;
 using HealthApi.Features.WaterIntakes;
 using HealthApi.Features.Workouts;
@@ -32,6 +33,7 @@ public static class Routes
         authorized.MapWaterRoutes();
         authorized.MapExerciseRoutes();
         authorized.MapWorkoutRoutes();
+        authorized.MapRoutineRoutes();
         authorized.MapGoalRoutes();
         authorized.MapSettingsRoutes();
     }
@@ -119,6 +121,17 @@ public static class Routes
         exercises.MapGet("", GetExercises.Handle);
         exercises.MapPost("", CreateExercise.Handle);
         exercises.MapDelete("/{id:guid}", DeleteExercise.Handle);
+    }
+
+    private static void MapRoutineRoutes(this IEndpointRouteBuilder group)
+    {
+        var routines = group.MapGroup("/routines")
+            .WithTags("Routines");
+
+        routines.MapGet("", GetRoutines.Handle);
+        routines.MapPost("", CreateRoutine.Handle);
+        routines.MapPut("/{id:guid}", UpdateRoutine.Handle);
+        routines.MapDelete("/{id:guid}", DeleteRoutine.Handle);
     }
 
     private static void MapGoalRoutes(this IEndpointRouteBuilder group)

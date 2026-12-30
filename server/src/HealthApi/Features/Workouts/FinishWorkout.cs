@@ -13,6 +13,15 @@ public static class FinishWorkout
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(w => w.FinishedAtUtc, DateTimeOffset.UtcNow), ct);
 
-        return updated == 0 ? Results.NotFound() : Results.Ok();
+        if (updated == 0)
+        {
+            return Results.NotFound();
+        }
+
+        await db.WorkoutSets
+            .Where(s => s.WorkoutId == id && s.IsPlanned)
+            .ExecuteDeleteAsync(ct);
+
+        return Results.Ok();
     }
 }

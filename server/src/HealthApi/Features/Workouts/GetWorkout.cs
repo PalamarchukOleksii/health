@@ -18,7 +18,7 @@ public static class GetWorkout
                 w.FinishedAtUtc,
                 Sets = w.Sets
                     .OrderBy(s => s.Order)
-                    .Select(s => new { s.Id, s.ExerciseId, ExerciseName = s.Exercise.Name, s.Order, s.Reps, s.WeightKg, s.Type, s.ToFailure })
+                    .Select(s => new { s.Id, s.ExerciseId, ExerciseName = s.Exercise.Name, s.Order, s.Reps, s.WeightKg, s.Type, s.ToFailure, s.IsPlanned })
                     .ToList()
             })
             .FirstOrDefaultAsync(ct);

@@ -13,7 +13,8 @@ public static class AddWorkoutSet
         [Range(1, int.MaxValue, ErrorMessage = "Reps must be greater than zero.")] int Reps,
         [Range(0.0, 10000.0)] decimal WeightKg,
         [EnumDataType(typeof(SetType), ErrorMessage = "Unknown set type.")] SetType Type,
-        bool ToFailure);
+        bool ToFailure,
+        bool IsPlanned);
 
     public static async Task<IResult> Handle(Guid workoutId, Request request, CurrentUser user, AppDbContext db, CancellationToken ct = default)
     {
@@ -39,12 +40,13 @@ public static class AddWorkoutSet
             Reps = request.Reps,
             WeightKg = request.WeightKg,
             Type = request.Type,
-            ToFailure = request.ToFailure
+            ToFailure = request.ToFailure,
+            IsPlanned = request.IsPlanned
         };
 
         db.WorkoutSets.Add(set);
         await db.SaveChangesAsync(ct);
 
-        return Results.Created((string?)null, new { set.Id, set.ExerciseId, set.Order, set.Reps, set.WeightKg, set.Type, set.ToFailure });
+        return Results.Created((string?)null, new { set.Id, set.ExerciseId, set.Order, set.Reps, set.WeightKg, set.Type, set.ToFailure, set.IsPlanned });
     }
 }

@@ -23,9 +23,9 @@ public static class GetTotalWorkouts
             {
                 w.StartedAtUtc,
                 w.FinishedAtUtc,
-                Sets = w.Sets.Count,
-                Reps = w.Sets.Sum(s => s.Reps),
-                WeightKg = w.Sets.Sum(s => s.Reps * s.WeightKg)
+                Sets = w.Sets.Count(s => !s.IsPlanned),
+                Reps = w.Sets.Where(s => !s.IsPlanned).Sum(s => s.Reps),
+                WeightKg = w.Sets.Where(s => !s.IsPlanned).Sum(s => s.Reps * s.WeightKg)
             })
             .ToListAsync(ct);
 
