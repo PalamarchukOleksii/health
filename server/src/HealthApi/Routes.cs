@@ -135,6 +135,7 @@ public static class Routes
         workouts.MapPost("/{id:guid}/finish", FinishWorkout.Handle);
         workouts.MapDelete("/{id:guid}", DeleteWorkout.Handle);
 
+        workouts.MapGet("/{workoutId:guid}/exercises/{exerciseId:guid}/previous-sets", GetPreviousSets.Handle);
         workouts.MapPost("/{workoutId:guid}/sets", AddWorkoutSet.Handle);
         workouts.MapPut("/{workoutId:guid}/sets/{id:guid}", UpdateWorkoutSet.Handle);
         workouts.MapDelete("/{workoutId:guid}/sets/{id:guid}", DeleteWorkoutSet.Handle);
