@@ -93,6 +93,7 @@ public static class Routes
 
         foodIntakes.MapGet("", GetFoodIntakes.Handle);
         foodIntakes.MapGet("/total", GetTotalFoodIntake.Handle);
+        foodIntakes.MapGet("/daily", GetDailyFoodIntake.Handle);
         foodIntakes.MapGet("/{id:guid}", GetFoodIntake.Handle);
         foodIntakes.MapPost("", TrackFoodIntake.Handle);
         foodIntakes.MapPost("/quick", TrackQuickFoodIntake.Handle);
@@ -109,6 +110,7 @@ public static class Routes
 
         water.MapGet("", GetWaterIntakes.Handle);
         water.MapGet("/total", GetTotalWaterIntake.Handle);
+        water.MapGet("/daily", GetDailyWaterIntake.Handle);
         water.MapGet("/{id:guid}", GetWaterIntake.Handle);
         water.MapPost("", TrackWaterIntake.Handle);
         water.MapPut("/{id:guid}", UpdateWaterIntake.Handle);
@@ -132,6 +134,7 @@ public static class Routes
             .WithTags("Exercises");
 
         exercises.MapGet("", GetExercises.Handle);
+        exercises.MapGet("/progress", GetExerciseProgress.Handle);
         exercises.MapPost("", CreateExercise.Handle);
         exercises.MapDelete("/{id:guid}", DeleteExercise.Handle);
     }
@@ -173,6 +176,7 @@ public static class Routes
 
         workouts.MapGet("", GetWorkouts.Handle);
         workouts.MapGet("/total", GetTotalWorkouts.Handle);
+        workouts.MapGet("/muscles", GetMuscleSets.Handle);
         workouts.MapGet("/{id:guid}", GetWorkout.Handle);
         workouts.MapPost("", StartWorkout.Handle);
         workouts.MapPost("/{id:guid}/finish", FinishWorkout.Handle);
