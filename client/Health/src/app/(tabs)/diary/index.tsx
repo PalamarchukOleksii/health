@@ -65,11 +65,9 @@ export default function Diary() {
             ) : (
               <Text style={styles.heading}>{title}</Text>
             )}
-            {daysAgo === 0 && (
-              <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${title}`} hitSlop={12} onPress={() => router.push({ pathname: '/log-food', params: { meal } })}>
-                <SymbolView name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }} size={28} tintColor={colors.primary} />
-              </Pressable>
-            )}
+            <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${title}`} hitSlop={12} onPress={() => router.push({ pathname: '/log-food', params: { meal, daysAgo } })}>
+              <SymbolView name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }} size={28} tintColor={colors.primary} />
+            </Pressable>
           </View>
           {!hidden && foods.map((food) => (
             <EntryRow

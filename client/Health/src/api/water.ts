@@ -1,5 +1,5 @@
 import { request } from '@/api/client';
-import { dayQuery } from '@/day';
+import { dayQuery, recordedAt } from '@/day';
 
 export type WaterIntake = { id: string; amountMl: number; recordedAtUtc: string };
 
@@ -11,6 +11,6 @@ export async function getWaterTotal(date: string, days: number) {
   return { amountMl: amountMl / Math.max(daysLogged, 1), daysLogged };
 }
 
-export const trackWater = (amountMl: number) => request('/water', 'POST', { amountMl });
+export const trackWater = (amountMl: number, daysAgo: number) => request('/water', 'POST', { amountMl, recordedAtUtc: recordedAt(daysAgo) });
 export const updateWater = (id: string, amountMl: number) => request(`/water/${id}`, 'PUT', { amountMl });
 export const deleteWater = (id: string) => request(`/water/${id}`, 'DELETE');

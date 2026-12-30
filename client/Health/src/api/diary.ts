@@ -1,5 +1,5 @@
 import { request } from '@/api/client';
-import { dayQuery } from '@/day';
+import { dayQuery, recordedAt } from '@/day';
 
 // The position is the number the API uses for the meal.
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -50,12 +50,12 @@ export const formatCalories = ({ calories }: { calories: number }) => `${Math.ro
 export const formatMacros = ({ proteinGrams, carbohydratesGrams, fatGrams }: Nutrition) =>
   `Protein ${Math.round(proteinGrams)} g · Carbs ${Math.round(carbohydratesGrams)} g · Fat ${Math.round(fatGrams)} g`;
 
-export const trackFood = (foodId: string, quantityGrams: number, mealType: number) =>
-  request('/food-intakes', 'POST', { foodQuantities: { [foodId]: quantityGrams }, mealType });
+export const trackFood = (foodId: string, quantityGrams: number, mealType: number, daysAgo: number) =>
+  request('/food-intakes', 'POST', { foodQuantities: { [foodId]: quantityGrams }, mealType, recordedAtUtc: recordedAt(daysAgo) });
 export const updateFoodIntake = (id: string, quantityGrams: number, mealType: number) => request(`/food-intakes/${id}`, 'PUT', { quantityGrams, mealType });
 
 export type QuickFood = Omit<Nutrition, 'calories'> & { name: string; mealType: number };
-export const trackQuickFood = (entry: QuickFood) => request('/food-intakes/quick', 'POST', entry);
+export const trackQuickFood = (entry: QuickFood, daysAgo: number) => request('/food-intakes/quick', 'POST', { ...entry, recordedAtUtc: recordedAt(daysAgo) });
 export const updateQuickFood = (id: string, entry: QuickFood) => request(`/food-intakes/quick/${id}`, 'PUT', entry);
 
 export const deleteFoodIntake = (id: string) => request(`/food-intakes/${id}`, 'DELETE');

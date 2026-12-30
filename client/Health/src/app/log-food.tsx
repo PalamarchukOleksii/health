@@ -10,13 +10,16 @@ import { foodNutrition, getFoods, toBarcode, type Food } from '@/api/foods';
 import { AmountDialog } from '@/components/AmountDialog';
 import { BarcodeScanner } from '@/components/BarcodeScanner';
 import { Pressable } from '@/components/Pressable';
+import { dayLabel } from '@/day';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
 export default function LogFood() {
   const { colors, styles, searchBar } = useStyles();
   const { bottom } = useSafeAreaInsets();
-  const meal = Number(useLocalSearchParams<{ meal: string }>().meal);
+  const params = useLocalSearchParams<{ meal: string; daysAgo: string }>();
+  const meal = Number(params.meal);
+  const daysAgo = Number(params.daysAgo);
   const { data: foods, error, setError, load } = useLoad(getFoods);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Food>();
@@ -29,7 +32,7 @@ export default function LogFood() {
   };
 
   const save = (food: Food, grams: number) =>
-    trackFood(food.id, grams, meal)
+    trackFood(food.id, grams, meal, daysAgo)
       .then(() => router.back())
       .catch((e: Error) => setError(e.message));
 
@@ -59,7 +62,7 @@ export default function LogFood() {
     <View style={[styles.page, Platform.OS === 'android' && { paddingBottom: bottom }]}>
       <Stack.Screen
         options={{
-          title: MEALS[meal],
+          title: daysAgo === 0 ? MEALS[meal] : `${MEALS[meal]}, ${dayLabel(daysAgo)}`,
           headerSearchBarOptions: { ...searchBar, placeholder: 'Name or barcode', onChangeText: ({ nativeEvent }) => setSearch(nativeEvent.text) },
           headerRight: () => (
             <Pressable accessibilityRole="button" accessibilityLabel="Scan barcode" hitSlop={12} disabled={!foods} onPress={() => setScanning(true)}>
@@ -74,7 +77,7 @@ export default function LogFood() {
           <ListItem onPress={() => router.push('/food')}>
             <NativeText textStyle={{ color: colors.primary }}>Create food</NativeText>
           </ListItem>
-          <ListItem onPress={() => router.push({ pathname: '/quick-food', params: { meal } })}>
+          <ListItem onPress={() => router.push({ pathname: '/quick-food', params: { meal, daysAgo } })}>
             <NativeText textStyle={{ color: colors.primary }}>Quick entry</NativeText>
           </ListItem>
           <List.ForEach data={rows} keyExtractor={(row) => (typeof row === 'string' ? row : row.id)}>

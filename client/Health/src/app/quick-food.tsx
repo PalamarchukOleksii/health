@@ -11,7 +11,7 @@ import { useStyles } from '@/styles';
 
 export default function QuickFoodForm() {
   const { styles } = useStyles();
-  const { id, meal } = useLocalSearchParams<{ id?: string; meal?: string }>();
+  const { id, meal, daysAgo } = useLocalSearchParams<{ id?: string; meal?: string; daysAgo?: string }>();
   const [form, setForm] = useState({ name: '', proteinGrams: '', carbohydratesGrams: '', fatGrams: '' });
   const [mealType, setMealType] = useState(Number(meal));
   const [error, setError] = useState('');
@@ -40,7 +40,7 @@ export default function QuickFoodForm() {
     }
 
     const entry = { ...nutrients, name: form.name.trim() || 'Quick entry', mealType };
-    (id ? updateQuickFood(id, entry) : trackQuickFood(entry)).then(() => router.dismissTo('/diary')).catch((e: Error) => setError(e.message));
+    (id ? updateQuickFood(id, entry) : trackQuickFood(entry, Number(daysAgo))).then(() => router.dismissTo('/diary')).catch((e: Error) => setError(e.message));
   };
 
   return (

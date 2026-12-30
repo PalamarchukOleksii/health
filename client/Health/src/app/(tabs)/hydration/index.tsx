@@ -34,19 +34,15 @@ export default function Hydration() {
 
   return (
     <DayScreen icon={{ ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }} total={total} goal={goal} unit="ml" daysAgo={daysAgo} goTo={goTo} refresh={refresh}>
-      {daysAgo === 0 && (
-        <>
-          <View style={styles.chips}>
-            {quickWaterMl.map((ml) => (
-              <Button key={ml} compact variant="outlined" label={`+${ml} ml`} onPress={() => run(trackWater(ml))} />
-            ))}
-          </View>
-          <View style={styles.row}>
-            <Input style={{ flex: 1 }} unit="ml" label="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
-            <Button label="Add" compact onPress={() => run(trackWater(Number(amount)), () => setAmount(''))} />
-          </View>
-        </>
-      )}
+      <View style={styles.chips}>
+        {quickWaterMl.map((ml) => (
+          <Button key={ml} compact variant="outlined" label={`+${ml} ml`} onPress={() => run(trackWater(ml, daysAgo))} />
+        ))}
+      </View>
+      <View style={styles.row}>
+        <Input style={{ flex: 1 }} unit="ml" label="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
+        <Button label="Add" compact onPress={() => run(trackWater(Number(amount), daysAgo), () => setAmount(''))} />
+      </View>
       {!!error && !editing && <Text style={styles.error}>{error}</Text>}
       <View style={styles.list}>
         {entries.map((entry) => (

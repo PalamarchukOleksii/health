@@ -10,6 +10,9 @@ export function isoDate(daysAgo: number) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+// The time for an entry on a day: this time of that day, or for today the time of the server.
+export const recordedAt = (daysAgo: number) => (daysAgo === 0 ? undefined : daysBefore(daysAgo).toISOString());
+
 export function dayLabel(daysAgo: number) {
   if (daysAgo === 0) return 'Today';
   if (daysAgo === 1) return 'Yesterday';
