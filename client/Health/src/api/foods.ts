@@ -5,14 +5,18 @@ type FoodResponse = {
   id: string;
   userId: string | null;
   name: string;
+  barcode: string | null;
   proteinGramsPerGram: number;
   carbohydratesGramsPerGram: number;
   fatGramsPerGram: number;
   caloriesPerGram: number;
 };
 
-export type FoodInput = { name: string; protein: number; carbohydrates: number; fat: number };
+export type FoodInput = { name: string; barcode: string | null; protein: number; carbohydrates: number; fat: number };
 export type Food = FoodInput & { id: string; calories: number; isMine: boolean };
+
+// Some phones read a 12 digit barcode as 13 digits with a zero in front.
+export const toBarcode = (text: string) => (text.length === 12 ? `0${text}` : text);
 
 const per100 = (perGram: number) => Number((perGram * 100).toFixed(2));
 const perGram = (per100: number) => Number((per100 / 100).toFixed(6));
@@ -20,6 +24,7 @@ const perGram = (per100: number) => Number((per100 / 100).toFixed(6));
 const toFood = (food: FoodResponse): Food => ({
   id: food.id,
   name: food.name,
+  barcode: food.barcode,
   protein: per100(food.proteinGramsPerGram),
   carbohydrates: per100(food.carbohydratesGramsPerGram),
   fat: per100(food.fatGramsPerGram),
@@ -29,6 +34,7 @@ const toFood = (food: FoodResponse): Food => ({
 
 const toRequest = (food: FoodInput) => ({
   name: food.name,
+  barcode: food.barcode,
   proteinGramsPerGram: perGram(food.protein),
   carbohydratesGramsPerGram: perGram(food.carbohydrates),
   fatGramsPerGram: perGram(food.fat),

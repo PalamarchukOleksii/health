@@ -4,8 +4,9 @@ import { Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCalories, formatMacros, MEALS, trackFood } from '@/api/diary';
-import { foodNutrition, getFoods, type Food } from '@/api/foods';
+import { foodNutrition, getFoods, toBarcode, type Food } from '@/api/foods';
 import { AmountDialog } from '@/components/AmountDialog';
+import { BarcodeScanner } from '@/components/BarcodeScanner';
 import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
@@ -14,9 +15,10 @@ export default function LogFood() {
   const { styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const meal = Number(useLocalSearchParams<{ meal: string }>().meal);
-  const { data: foods = [], error, setError, refresh } = useLoad(getFoods);
+  const { data: foods, error, setError, refresh } = useLoad(getFoods);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Food>();
+  const [scanning, setScanning] = useState(false);
 
   const select = (food?: Food) => {
     setSelected(food);
@@ -28,7 +30,21 @@ export default function LogFood() {
       .then(() => router.back())
       .catch((e: Error) => setError(e.message));
 
-  const found = foods.filter((food) => food.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const scan = (text: string) => {
+    setScanning(false);
+    const barcode = toBarcode(text);
+    const food = foods?.find((other) => other.barcode === barcode);
+    if (food) {
+      select(food);
+    } else {
+      // The search shows the new food after it is created.
+      setSearch(barcode);
+      router.push({ pathname: '/food', params: { barcode } });
+    }
+  };
+
+  const text = search.trim().toLowerCase();
+  const found = (foods ?? []).filter((food) => food.name.toLowerCase().includes(text) || food.barcode === toBarcode(text));
   const sections = [
     { title: 'My foods', data: found.filter((food) => food.isMine) },
     { title: 'Swiss Food Composition Database', data: found.filter((food) => !food.isMine) },
@@ -47,7 +63,12 @@ export default function LogFood() {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.heading}>{MEALS[meal]}</Text>
-            <Input placeholder="Search foods" value={search} onChangeText={setSearch} />
+            <View style={styles.row}>
+              <Input style={{ flex: 1 }} placeholder="Name or barcode" value={search} onChangeText={setSearch} />
+              <Pressable style={styles.button} accessibilityRole="button" disabled={!foods} onPress={() => setScanning(true)}>
+                <Text style={styles.buttonText}>Scan</Text>
+              </Pressable>
+            </View>
             <Pressable accessibilityRole="button" onPress={() => router.push('/food')}>
               <Text style={styles.link}>Create food</Text>
             </Pressable>
@@ -62,6 +83,7 @@ export default function LogFood() {
           </Pressable>
         )}
       />
+      {scanning && <BarcodeScanner onScan={scan} onClose={() => setScanning(false)} />}
       {selected && (
         <AmountDialog
           title={selected.name}
