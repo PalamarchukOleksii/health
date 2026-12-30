@@ -69,8 +69,6 @@ function createStyles(_scheme: ColorSchemeName | null) {
     setLabel: { width: 60, textAlign: 'center' },
     chip: { flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.surface, borderRadius: 10 },
     chipText: { fontSize: 16, fontWeight: '600', color: colors.primary },
-    overlay: { flex: 1, padding: 24, paddingTop: 160, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
-    dialog: { padding: 20, gap: 16, backgroundColor: colors.surface, borderRadius: 20 },
     link: { padding: 8, fontSize: 16, textAlign: 'center', color: colors.primary },
     error: { fontSize: 14, color: colors.error },
   });
