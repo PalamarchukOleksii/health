@@ -29,9 +29,10 @@ export function WorkoutExercise({ workoutId, exerciseId, name, sets, actions, on
       })
       .catch((e: Error) => setError(e.message));
 
-  // A new set starts as a copy of the last one.
+  // A new set copies the last one, but has the type that set had in the previous workout.
   const add = () => {
-    const { weightKg, reps, type } = sets.at(-1) ?? previous[0] ?? { weightKg: 0, reps: 10, type: 0 };
+    const { weightKg, reps } = sets.at(-1) ?? previous[0] ?? { weightKg: 0, reps: 10 };
+    const type = previous[sets.length]?.type ?? 0;
     run(addSet(workoutId, exerciseId, { weightKg, reps, type, toFailure: false }));
   };
 
