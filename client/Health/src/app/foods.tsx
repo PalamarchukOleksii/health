@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCalories } from '@/api/diary';
 import { deleteFood, getFoods, type Food } from '@/api/foods';
+import { Button } from '@/components/Button';
 import { EntryRow } from '@/components/EntryRow';
 import { useStyles } from '@/styles';
 import { useRefresh } from '@/useRefresh';
@@ -48,9 +49,7 @@ export default function Foods() {
       {...refresh}
       ListHeaderComponent={
         <View style={styles.listHeader}>
-          <Pressable style={styles.button} accessibilityRole="button" onPress={() => router.push('/food')}>
-            <Text style={styles.buttonText}>Add food</Text>
-          </Pressable>
+          <Button label="Add food" onPress={() => router.push('/food')} />
           {!!error && <Text style={styles.error}>{error}</Text>}
           <Text style={styles.muted}>Values per 100 g</Text>
         </View>

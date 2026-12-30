@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 
@@ -24,9 +25,7 @@ export function AuthForm({ title, onSubmit, children }: Props) {
             <Input placeholder="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
             <Input placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
             {!!error && <Text style={styles.error}>{error}</Text>}
-            <Pressable style={styles.button} accessibilityRole="button" onPress={submit}>
-                <Text style={styles.buttonText}>{title}</Text>
-            </Pressable>
+            <Button label={title} onPress={submit} />
             {children}
         </View>
     );

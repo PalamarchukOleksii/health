@@ -1,7 +1,8 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef } from 'react';
-import { BackHandler, Keyboard, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Keyboard, Linking, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { useStyles } from '@/styles';
 
 type Props = { onScan: (barcode: string) => void; onClose: () => void };
@@ -36,14 +37,10 @@ export function BarcodeScanner({ onScan, onClose }: Props) {
       {permission && !permission.granted && (
         <>
           <Text style={styles.text}>The camera is needed to scan barcodes.</Text>
-          <Pressable style={styles.button} accessibilityRole="button" onPress={permission.canAskAgain ? requestPermission : Linking.openSettings}>
-            <Text style={styles.buttonText}>{permission.canAskAgain ? 'Allow camera' : 'Open settings'}</Text>
-          </Pressable>
+          <Button label={permission.canAskAgain ? 'Allow camera' : 'Open settings'} onPress={permission.canAskAgain ? requestPermission : Linking.openSettings} />
         </>
       )}
-      <Pressable style={[styles.chip, { flex: 0, marginBottom: 32 }]} accessibilityRole="button" onPress={onClose}>
-        <Text style={styles.chipText}>Cancel</Text>
-      </Pressable>
+      <Button label="Cancel" style={{ marginBottom: 32 }} onPress={onClose} />
     </View>
   );
 }

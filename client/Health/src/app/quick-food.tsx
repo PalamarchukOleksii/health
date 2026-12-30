@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { formatCalories, getFoodIntake, trackQuickFood, updateQuickFood } from '@/api/diary';
 import { goalCalories, NUTRIENTS } from '@/api/goals';
+import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { toNumber } from '@/number';
 import { useStyles } from '@/styles';
@@ -56,9 +57,7 @@ export default function QuickFoodForm() {
       ))}
       <Text style={styles.text}>Total: {formatCalories({ calories: calories || 0 })}</Text>
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <Pressable style={styles.button} accessibilityRole="button" onPress={save}>
-        <Text style={styles.buttonText}>Save</Text>
-      </Pressable>
+      <Button label="Save" onPress={save} />
     </ScrollView>
   );
 }

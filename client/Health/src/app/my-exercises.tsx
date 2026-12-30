@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { deleteExercise, getExercises } from '@/api/exercises';
+import { Button } from '@/components/Button';
 import { EntryRow } from '@/components/EntryRow';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
@@ -12,9 +13,7 @@ export default function MyExercises() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} refreshControl={<RefreshControl {...refresh} />}>
-      <Pressable style={styles.button} accessibilityRole="button" onPress={() => router.push('/exercise')}>
-        <Text style={styles.buttonText}>Add exercise</Text>
-      </Pressable>
+      <Button label="Add exercise" onPress={() => router.push('/exercise')} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <View style={styles.list}>
         {exercises

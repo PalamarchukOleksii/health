@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { addSet, deleteSet, getPreviousSets, updateSet, type SetInput, type WorkoutSet } from '@/api/workouts';
+import { Button } from '@/components/Button';
 import { SetRow } from '@/components/SetRow';
 import { useEntryActions } from '@/entryActions';
 import { useStyles } from '@/styles';
@@ -10,7 +11,7 @@ import { useStyles } from '@/styles';
 type Props = { workoutId: string; exerciseId: string; name: string; sets: WorkoutSet[]; actions: ReactNode; onChange: () => Promise<unknown> };
 
 export function WorkoutExercise({ workoutId, exerciseId, name, sets, actions, onChange }: Props) {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { swipe } = useEntryActions();
   const [previous, setPrevious] = useState<SetInput[]>([]);
   const [error, setError] = useState('');
@@ -62,9 +63,7 @@ export function WorkoutExercise({ workoutId, exerciseId, name, sets, actions, on
         />
       ))}
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <Pressable style={[styles.chip, { flex: 0, backgroundColor: colors.background }]} accessibilityRole="button" onPress={add}>
-        <Text style={styles.chipText}>+ Add set</Text>
-      </Pressable>
+      <Button label="+ Add set" outlined onPress={add} />
     </View>
   );
 }

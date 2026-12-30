@@ -67,8 +67,6 @@ function createStyles(_scheme: ColorSchemeName | null) {
     setType: { width: 56 },
     setFailure: { flex: 1, textAlign: 'center', alignItems: 'center' },
     setLabel: { width: 60, textAlign: 'center' },
-    button: { paddingVertical: 14, paddingHorizontal: 24, alignItems: 'center', backgroundColor: colors.primary, borderRadius: 10 },
-    buttonText: { fontSize: 16, fontWeight: '600', color: colors.onPrimary },
     chip: { flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.surface, borderRadius: 10 },
     chipText: { fontSize: 16, fontWeight: '600', color: colors.primary },
     overlay: { flex: 1, padding: 24, paddingTop: 160, backgroundColor: 'rgba(0, 0, 0, 0.5)' },

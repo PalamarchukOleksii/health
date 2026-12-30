@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { createFood, getFood, toBarcode, updateFood } from '@/api/foods';
 import { BarcodeScanner } from '@/components/BarcodeScanner';
+import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { toNumber } from '@/number';
 import { useStyles } from '@/styles';
@@ -60,9 +61,7 @@ export default function FoodForm() {
           <Text style={styles.muted}>Barcode, optional</Text>
           <View style={styles.row}>
             <Input style={{ flex: 1 }} accessibilityLabel="Barcode" value={form.barcode} onChangeText={(text) => setForm({ ...form, barcode: text.replace(/\D/g, '') })} keyboardType="number-pad" />
-            <Pressable style={styles.button} accessibilityRole="button" onPress={() => setScanning(true)}>
-              <Text style={styles.buttonText}>Scan</Text>
-            </Pressable>
+            <Button label="Scan" compact onPress={() => setScanning(true)} />
           </View>
         </View>
         {NUTRIENTS.map(({ key, label }) => (
@@ -72,9 +71,7 @@ export default function FoodForm() {
           </View>
         ))}
         {!!error && <Text style={styles.error}>{error}</Text>}
-        <Pressable style={styles.button} accessibilityRole="button" onPress={save}>
-          <Text style={styles.buttonText}>Save</Text>
-        </Pressable>
+        <Button label="Save" onPress={save} />
       </ScrollView>
       {scanning && (
         <BarcodeScanner

@@ -1,7 +1,8 @@
 import { SymbolView } from 'expo-symbols';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Pressable';
 import { WidgetSettings } from '@/components/WidgetSettings';
 import { addWidget, moveWidget, useWidgets, WIDGET_TYPES, type WidgetType } from '@/glance';
 import { useStyles } from '@/styles';

@@ -1,9 +1,10 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useRef, type ReactNode } from 'react';
-import { Pressable, View, type ColorValue } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 import Swipeable, { SwipeDirection, type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/Pressable';
 import { useEntryActions } from '@/entryActions';
 import { useStyles } from '@/styles';
 

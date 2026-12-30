@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { useStyles } from '@/styles';
 
 type Props = { title: string; error: string; onSave: () => void; onClose: () => void; children: ReactNode };
@@ -16,12 +17,8 @@ export function Dialog({ title, error, onSave, onClose, children }: Props) {
           {children}
           {!!error && <Text style={styles.error}>{error}</Text>}
           <View style={styles.row}>
-            <Pressable style={styles.chip} accessibilityRole="button" onPress={onClose}>
-              <Text style={styles.chipText}>Cancel</Text>
-            </Pressable>
-            <Pressable style={[styles.button, { flex: 1 }]} accessibilityRole="button" onPress={onSave}>
-              <Text style={styles.buttonText}>Save</Text>
-            </Pressable>
+            <Button label="Cancel" outlined style={{ flex: 1 }} onPress={onClose} />
+            <Button label="Save" style={{ flex: 1 }} onPress={onSave} />
           </View>
         </View>
       </View>

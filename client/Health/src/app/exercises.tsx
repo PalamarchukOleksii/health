@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
+import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addExercise } from '@/addedExercises';
 import { EQUIPMENT, getExercises, MUSCLES, type Exercise } from '@/api/exercises';
 import { Dropdown } from '@/components/Dropdown';
 import { Input } from '@/components/Input';
+import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 

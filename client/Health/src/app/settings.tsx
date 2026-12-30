@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { getHealth } from '@/api/health';
+import { Button } from '@/components/Button';
+import { Pressable } from '@/components/Pressable';
 import { getEmail, setToken } from '@/session';
 import { useStyles } from '@/styles';
 import { useRefresh } from '@/useRefresh';
@@ -51,9 +53,7 @@ export default function Settings() {
         <Text style={styles.text}>Server</Text>
         <Text style={styles.text}>{status}</Text>
       </View>
-      <Pressable style={styles.button} accessibilityRole="button" onPress={() => setToken(null)}>
-        <Text style={styles.buttonText}>Log out</Text>
-      </Pressable>
+      <Button label="Log out" onPress={() => setToken(null)} />
     </ScrollView>
   );
 }

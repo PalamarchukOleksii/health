@@ -1,9 +1,10 @@
 import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 
 type Props = { title: string; refreshing?: boolean; onRefresh?: () => void; children?: ReactNode };

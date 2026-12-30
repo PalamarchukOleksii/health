@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { AmountDialog } from '@/components/AmountDialog';
+import { Button } from '@/components/Button';
 import { EntryRow } from '@/components/EntryRow';
 import { setQuickWater, useQuickWater } from '@/quickWater';
 import { useStyles } from '@/styles';
@@ -30,9 +31,7 @@ export default function QuickWater() {
   return (
     <>
       <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
-        <Pressable style={styles.button} accessibilityRole="button" onPress={() => edit(0)}>
-          <Text style={styles.buttonText}>Add amount</Text>
-        </Pressable>
+        <Button label="Add amount" onPress={() => edit(0)} />
         <View style={styles.list}>
           {amounts.map((ml) => (
             <EntryRow key={ml} title={`${ml} ml`} onEdit={() => edit(ml)} onDelete={() => setQuickWater(amounts.filter((amount) => amount !== ml))} />

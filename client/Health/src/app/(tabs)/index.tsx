@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import { getGoals } from '@/api/goals';
 import { getWidgetData, GlanceWidget } from '@/components/GlanceWidget';
+import { Pressable } from '@/components/Pressable';
 import { TabScreen } from '@/components/TabScreen';
 import { useWidgets, WIDGET_TYPES, type Widget } from '@/glance';
 import { useStyles } from '@/styles';

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { getFoodTotal } from '@/api/diary';
 import { getCalorieGoal, NUTRIENTS, type Goals } from '@/api/goals';
@@ -7,6 +7,7 @@ import { getWaterTotal } from '@/api/water';
 import { formatMinutes, getWorkout, getWorkouts, getWorkoutTotal, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
 import { Metric } from '@/components/Metric';
 import { Nutrients } from '@/components/Nutrients';
+import { Pressable } from '@/components/Pressable';
 import { WorkoutTotals } from '@/components/WorkoutTotals';
 import { isoDate } from '@/day';
 import type { Widget } from '@/glance';

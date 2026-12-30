@@ -1,13 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
+import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCalories, formatMacros, MEALS, trackFood } from '@/api/diary';
 import { foodNutrition, getFoods, toBarcode, type Food } from '@/api/foods';
 import { AmountDialog } from '@/components/AmountDialog';
 import { BarcodeScanner } from '@/components/BarcodeScanner';
+import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
@@ -65,9 +67,7 @@ export default function LogFood() {
             <Text style={styles.heading}>{MEALS[meal]}</Text>
             <View style={styles.row}>
               <Input style={{ flex: 1 }} placeholder="Name or barcode" value={search} onChangeText={setSearch} />
-              <Pressable style={styles.button} accessibilityRole="button" disabled={!foods} onPress={() => setScanning(true)}>
-                <Text style={styles.buttonText}>Scan</Text>
-              </Pressable>
+              <Button label="Scan" compact disabled={!foods} onPress={() => setScanning(true)} />
             </View>
             <View style={[styles.row, { justifyContent: 'center' }]}>
               <Pressable accessibilityRole="button" onPress={() => router.push('/food')}>

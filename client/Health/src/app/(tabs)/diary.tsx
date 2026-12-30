@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { deleteFoodIntake, formatCalories, formatMacros, getFoodIntakes, MEALS, nutritionFor, sumNutrition, updateFoodIntake, type FoodIntake } from '@/api/diary';
 import { getCalorieGoal, getGoals } from '@/api/goals';
@@ -9,6 +9,7 @@ import { AmountDialog } from '@/components/AmountDialog';
 import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
 import { Nutrients } from '@/components/Nutrients';
+import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
 import { useLoad } from '@/useLoad';

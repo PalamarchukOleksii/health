@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { clearExercises, removeExercise, setExercises, useAddedExercises } from '@/addedExercises';
 import { deleteWorkout, finishWorkout, getWorkout, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { Button } from '@/components/Button';
+import { Pressable } from '@/components/Pressable';
 import { WorkoutExercise } from '@/components/WorkoutExercise';
 import { WorkoutTotals } from '@/components/WorkoutTotals';
 import { useStyles } from '@/styles';
@@ -95,13 +97,9 @@ export default function WorkoutScreen() {
               />
             );
           })}
-          <Pressable style={styles.button} accessibilityRole="button" onPress={() => router.push({ pathname: '/exercises', params: { workoutId: id } })}>
-            <Text style={styles.buttonText}>Add exercise</Text>
-          </Pressable>
+          <Button label="Add exercise" onPress={() => router.push({ pathname: '/exercises', params: { workoutId: id } })} />
           {!workout.finishedAtUtc && (
-            <Pressable style={[styles.chip, { flex: 0 }]} accessibilityRole="button" onPress={() => leave(finishWorkout(id))}>
-              <Text style={styles.chipText}>Finish workout</Text>
-            </Pressable>
+            <Button label="Finish workout" outlined onPress={() => leave(finishWorkout(id))} />
           )}
           <Pressable accessibilityRole="button" onPress={confirmDelete}>
             <Text style={[styles.link, { color: colors.error }]}>Delete workout</Text>

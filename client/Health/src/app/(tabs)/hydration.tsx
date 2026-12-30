@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { getGoals } from '@/api/goals';
 import { deleteWater, getWater, trackWater, updateWater, type WaterIntake } from '@/api/water';
 import { AmountDialog } from '@/components/AmountDialog';
+import { Button } from '@/components/Button';
 import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
 import { Input } from '@/components/Input';
+import { Pressable } from '@/components/Pressable';
 import { useQuickWater } from '@/quickWater';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
@@ -44,9 +46,7 @@ export default function Hydration() {
           </View>
           <View style={styles.row}>
             <Input style={{ flex: 1 }} unit="ml" placeholder="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
-            <Pressable style={styles.button} accessibilityRole="button" onPress={() => run(trackWater(Number(amount)), () => setAmount(''))}>
-              <Text style={styles.buttonText}>Add</Text>
-            </Pressable>
+            <Button label="Add" compact onPress={() => run(trackWater(Number(amount)), () => setAmount(''))} />
           </View>
         </>
       )}

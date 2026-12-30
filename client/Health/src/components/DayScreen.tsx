@@ -1,9 +1,10 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { Metric } from '@/components/Metric';
+import { Pressable } from '@/components/Pressable';
 import { TabScreen } from '@/components/TabScreen';
 import { dayLabel } from '@/day';
 import { useStyles } from '@/styles';

@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { formatMinutes, getWorkouts, getWorkoutTotal, startWorkout, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { Button } from '@/components/Button';
 import { Metric } from '@/components/Metric';
+import { Pressable } from '@/components/Pressable';
 import { TabScreen } from '@/components/TabScreen';
 import { WorkoutTotals } from '@/components/WorkoutTotals';
 import { isoDate } from '@/day';
@@ -42,9 +44,7 @@ export default function Workouts() {
         </View>
       )}
       {workouts && (
-        <Pressable style={styles.button} accessibilityRole="button" onPress={() => (current ? open(current.id) : start())}>
-          <Text style={styles.buttonText}>{current ? 'Continue workout' : 'Start workout'}</Text>
-        </Pressable>
+        <Button label={current ? 'Continue workout' : 'Start workout'} onPress={() => (current ? open(current.id) : start())} />
       )}
       {!!error && <Text style={styles.error}>{error}</Text>}
       <View style={styles.list}>

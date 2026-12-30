@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { deleteGoals, getGoals, goalCalories, goalGrams, goalPercents, NUTRIENTS, setGoals, type NutrientGoals } from '@/api/goals';
+import { Button } from '@/components/Button';
 import { Choice } from '@/components/Choice';
 import { Input } from '@/components/Input';
+import { Pressable } from '@/components/Pressable';
 import { useStyles } from '@/styles';
 
 const NO_NUTRIENTS: NutrientGoals = { proteinGrams: null, carbohydratesGrams: null, fatGrams: null };
@@ -95,9 +97,7 @@ export default function GoalsForm() {
       )}
       {!byPercent && <Text style={styles.text}>Total: {goalCalories(grams).toLocaleString()} kcal</Text>}
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <Pressable style={styles.button} accessibilityRole="button" onPress={save}>
-        <Text style={styles.buttonText}>Save</Text>
-      </Pressable>
+      <Button label="Save" onPress={save} />
       {hasGoals && (
         <Pressable accessibilityRole="button" onPress={() => leave(deleteGoals())}>
           <Text style={[styles.link, { color: colors.error }]}>Remove all goals</Text>
