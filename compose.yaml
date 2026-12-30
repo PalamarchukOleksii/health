@@ -1,0 +1,52 @@
+services:
+  setup:
+    image: docker.io/library/postgres:18
+    entrypoint: ["bash", "/deploy/setup.sh"]
+    volumes:
+      - ./deploy:/deploy:ro,z
+      - secrets:/secrets
+
+  database:
+    image: docker.io/library/postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: health
+      POSTGRES_PASSWORD_FILE: /secrets/database_password
+    volumes:
+      - database:/var/lib/postgresql
+      - secrets:/secrets:ro
+    healthcheck:
+      test: pg_isready -h localhost -U health
+      interval: 5s
+      retries: 20
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5007}:8080"
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      database:
+        condition: service_healthy
+
+  backup:
+    image: docker.io/library/postgres:18
+    restart: unless-stopped
+    init: true
+    entrypoint: ["bash", "-c", "while bash /deploy/backup.sh; do sleep 1d; done; exit 1"]
+    volumes:
+      - ./deploy:/deploy:ro,z
+      - ./backups:/backups:z
+      - secrets:/secrets:ro
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  database:
+  secrets:

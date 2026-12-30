@@ -532,3 +532,10 @@ client/Health/android/
 
 # Expo CLI creates this one again on every start
 client/Health/.gitignore
+
+# database backups
+/backups/
+
+# built app
+*.apk
+*.keystore
