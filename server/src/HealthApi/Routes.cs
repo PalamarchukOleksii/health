@@ -1,4 +1,5 @@
 using HealthApi.Features.Auth;
+using HealthApi.Features.BodyWeights;
 using HealthApi.Features.Exercises;
 using HealthApi.Features.FoodIntakes;
 using HealthApi.Features.Foods;
@@ -31,6 +32,7 @@ public static class Routes
         authorized.MapFoodRoutes();
         authorized.MapFoodIntakeRoutes();
         authorized.MapWaterRoutes();
+        authorized.MapBodyWeightRoutes();
         authorized.MapExerciseRoutes();
         authorized.MapWorkoutRoutes();
         authorized.MapRoutineRoutes();
@@ -111,6 +113,17 @@ public static class Routes
         water.MapPost("", TrackWaterIntake.Handle);
         water.MapPut("/{id:guid}", UpdateWaterIntake.Handle);
         water.MapDelete("/{id:guid}", DeleteWaterIntake.Handle);
+    }
+
+    private static void MapBodyWeightRoutes(this IEndpointRouteBuilder group)
+    {
+        var bodyWeights = group.MapGroup("/body-weights")
+            .WithTags("Body Weights");
+
+        bodyWeights.MapGet("", GetBodyWeights.Handle);
+        bodyWeights.MapPost("", TrackBodyWeight.Handle);
+        bodyWeights.MapPut("/{id:guid}", UpdateBodyWeight.Handle);
+        bodyWeights.MapDelete("/{id:guid}", DeleteBodyWeight.Handle);
     }
 
     private static void MapExerciseRoutes(this IEndpointRouteBuilder group)

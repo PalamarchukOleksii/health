@@ -7,6 +7,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<WaterIntake> WaterIntakes => Set<WaterIntake>();
+    public DbSet<BodyWeight> BodyWeights => Set<BodyWeight>();
     public DbSet<FoodIntake> FoodIntakes => Set<FoodIntake>();
     public DbSet<Food> Foods => Set<Food>();
     public DbSet<FavoriteFood> FavoriteFoods => Set<FavoriteFood>();

@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230104916_AddPlannedSets";
+    public override string LastMigrationId => "20261230105940_AddBodyWeights";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("HealthApi.Data.Models.BodyWeight", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("RecordedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("WeightKg")
+                    .HasColumnType("numeric");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("BodyWeights");
+            });
 
         modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
             {
@@ -386,6 +408,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkoutId");
 
                 b.ToTable("WorkoutSets");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.BodyWeight", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.DailyGoals", b =>
