@@ -38,7 +38,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan food barcodes.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan food barcodes and labels.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

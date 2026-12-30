@@ -20,6 +20,11 @@ type FoodResponse = {
 export type FoodInput = { name: string; barcode: string | null; protein: number; carbohydrates: number; fat: number };
 export type Food = FoodInput & { id: string; calories: number; isMine: boolean; isRecipe: boolean; portions: Portion[]; isFavorite: boolean; lastLoggedAtUtc: string };
 
+type LabelResponse = { proteinGramsPer100Grams: number | null; carbohydratesGramsPer100Grams: number | null; fatGramsPer100Grams: number | null };
+export type Label = { protein: string; carbohydrates: string; fat: string };
+
+const toText = (grams: number | null) => (grams === null ? '' : String(grams));
+
 export const toBarcode = (text: string) => (text.length === 12 ? `0${text}` : text);
 
 const per100 = (perGram: number) => Number((perGram * 100).toFixed(2));
@@ -62,6 +67,10 @@ export async function getFoods() {
 
 export const getFood = async (id: string) => toFood(await request<FoodResponse>(`/foods/${id}`));
 export const createFood = (food: FoodInput) => request('/foods', 'POST', toRequest(food));
+export async function scanLabel(image: string) {
+  const label = await request<LabelResponse>('/foods/label', 'POST', { image });
+  return { protein: toText(label.proteinGramsPer100Grams), carbohydrates: toText(label.carbohydratesGramsPer100Grams), fat: toText(label.fatGramsPer100Grams) };
+}
 export const updateFood = (id: string, food: FoodInput) => request(`/foods/${id}`, 'PUT', toRequest(food));
 export const setPortions = (id: string, portions: Portion[]) => request(`/foods/${id}/portions`, 'PUT', { portions });
 export const setFavorite = (id: string, favorite: boolean) => request(`/foods/${id}/favorite`, favorite ? 'PUT' : 'DELETE');
