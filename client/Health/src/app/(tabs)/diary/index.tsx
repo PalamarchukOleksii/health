@@ -98,6 +98,13 @@ export default function Diary() {
               onDelete={() => run(deleteFoodIntake(food.id))}
             />
           ))}
+          {!hidden && foods.some((food) => food.foodId) && (
+            <Button
+              variant="text"
+              label="Save as recipe"
+              onPress={() => router.push({ pathname: '/recipe', params: { date: isoDate(daysAgo), meal, ...(foods.some((food) => !food.foodId) && { quick: 'true' }) } })}
+            />
+          )}
         </View>
       ))}
       {entries.length > 0 && <Button variant="text" label="Copy day" onPress={() => setCopying({ title: 'Copy day' })} />}
@@ -107,6 +114,7 @@ export default function Diary() {
           title={editing.foodName}
           unit="g"
           initial={editing.quantityGrams}
+          portions={editing.portions}
           details={(grams) => {
             const total = nutritionFor(editing, grams);
             return `${formatCalories(total)}\n${formatMacros(total)}`;
