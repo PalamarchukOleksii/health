@@ -87,6 +87,8 @@ public static class Routes
         foodIntakes.MapGet("/total", GetTotalFoodIntake.Handle);
         foodIntakes.MapGet("/{id:guid}", GetFoodIntake.Handle);
         foodIntakes.MapPost("", TrackFoodIntake.Handle);
+        foodIntakes.MapPost("/quick", TrackQuickFoodIntake.Handle);
+        foodIntakes.MapPut("/quick/{id:guid}", UpdateQuickFoodIntake.Handle);
         foodIntakes.MapPut("/{id:guid}", UpdateFoodIntake.Handle);
         foodIntakes.MapDelete("/{id:guid}", DeleteFoodIntake.Handle);
     }

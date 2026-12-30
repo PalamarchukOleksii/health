@@ -23,10 +23,13 @@ public static class GetFoodIntake
             {
                 entry.Id,
                 entry.FoodId,
-                FoodName = entry.Food.Name,
+                entry.FoodName,
                 entry.QuantityGrams,
                 entry.MealType,
                 entry.Calories,
+                entry.ProteinGrams,
+                entry.CarbohydratesGrams,
+                entry.FatGrams,
                 entry.RecordedAtUtc
             });
     }

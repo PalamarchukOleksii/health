@@ -12,10 +12,13 @@ public class Food
     public decimal CarbohydratesGramsPerGram { get; set; }
     public decimal FatGramsPerGram { get; set; }
     public decimal AlcoholGramsPerGram { get; set; }
-    public decimal CaloriesPerGram => ProteinGramsPerGram * 4 + CarbohydratesGramsPerGram * 4 + FatGramsPerGram * 9 + AlcoholGramsPerGram * 7;
+    public decimal CaloriesPerGram => CaloriesFrom(ProteinGramsPerGram, CarbohydratesGramsPerGram, FatGramsPerGram) + AlcoholGramsPerGram * 7;
 
     public virtual ICollection<FoodIntake> FoodIntakes { get; set; } = [];
     public virtual User? User { get; set; }
+
+    public static decimal CaloriesFrom(decimal protein, decimal carbohydrates, decimal fat) =>
+        protein * 4 + carbohydrates * 4 + fat * 9;
 
     public static bool FitsInOneGram(decimal protein, decimal carbohydrates, decimal fat) =>
         protein + carbohydrates + fat <= 1;

@@ -28,7 +28,7 @@ public static class GetFoodIntakes
         {
             f.Id,
             f.FoodId,
-            FoodName = f.Food.Name,
+            f.FoodName,
             f.QuantityGrams,
             f.MealType,
             f.Calories,

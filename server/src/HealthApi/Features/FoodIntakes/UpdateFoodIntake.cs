@@ -23,7 +23,7 @@ public static class UpdateFoodIntake
         var recordedAtUtc = request.RecordedAtUtc?.ToUniversalTime();
 
         var updated = await db.FoodIntakes
-            .Where(f => f.Id == id && f.UserId == user.UserId)
+            .Where(f => f.Id == id && f.UserId == user.UserId && f.FoodId != null)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(f => f.QuantityGrams, request.QuantityGrams)
                 .SetProperty(f => f.MealType, request.MealType)

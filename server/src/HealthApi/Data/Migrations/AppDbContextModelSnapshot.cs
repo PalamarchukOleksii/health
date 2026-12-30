@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230095616_AddFoodBarcode";
+    public override string LastMigrationId => "20261230100014_AddQuickFoodIntakes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -119,7 +119,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<Guid>("FoodId")
+                b.Property<Guid?>("FoodId")
                     .HasColumnType("uuid");
 
                 b.Property<int>("MealType")
@@ -127,6 +127,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("QuantityGrams")
                     .HasColumnType("integer");
+
+                b.Property<decimal>("QuickCarbohydratesGrams")
+                    .HasColumnType("numeric");
+
+                b.Property<decimal>("QuickFatGrams")
+                    .HasColumnType("numeric");
+
+                b.Property<string>("QuickName")
+                    .HasColumnType("text");
+
+                b.Property<decimal>("QuickProteinGrams")
+                    .HasColumnType("numeric");
 
                 b.Property<DateTimeOffset>("RecordedAtUtc")
                     .HasColumnType("timestamp with time zone");
@@ -279,8 +291,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("HealthApi.Data.Models.Food", "Food")
                     .WithMany("FoodIntakes")
                     .HasForeignKey("FoodId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasOne("HealthApi.Data.Models.User", "User")
                     .WithMany("FoodIntakes")
