@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230105940_AddBodyWeights";
+    public override string LastMigrationId => "20261230112727_AddRecipesAndPortions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -191,6 +191,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("FoodIntakes");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.FoodPortion", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("FoodId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Name")
+                    .HasColumnType("text");
+
+                b.Property<int>("Grams")
+                    .HasColumnType("integer");
+
+                b.HasKey("UserId", "FoodId", "Name");
+
+                b.HasIndex("FoodId");
+
+                b.ToTable("FoodPortions");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RecipeIngredient", b =>
+            {
+                b.Property<Guid>("RecipeId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("FoodId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("QuantityGrams")
+                    .HasColumnType("integer");
+
+                b.HasKey("RecipeId", "FoodId");
+
+                b.HasIndex("FoodId");
+
+                b.ToTable("RecipeIngredients");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
@@ -487,6 +526,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("HealthApi.Data.Models.FoodPortion", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.Food", "Food")
+                    .WithMany()
+                    .HasForeignKey("FoodId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("HealthApi.Data.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Food");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("HealthApi.Data.Models.RecipeIngredient", b =>
+            {
+                b.HasOne("HealthApi.Data.Models.Food", "Food")
+                    .WithMany()
+                    .HasForeignKey("FoodId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("HealthApi.Data.Models.Food", "Recipe")
+                    .WithMany("Ingredients")
+                    .HasForeignKey("RecipeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Food");
+
+                b.Navigation("Recipe");
+            });
+
         modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
             {
                 b.HasOne("HealthApi.Data.Models.User", "User")
@@ -583,6 +660,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("HealthApi.Data.Models.Food", b =>
             {
                 b.Navigation("FoodIntakes");
+
+                b.Navigation("Ingredients");
             });
 
         modelBuilder.Entity("HealthApi.Data.Models.Routine", b =>
