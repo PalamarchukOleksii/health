@@ -69,9 +69,14 @@ export default function LogFood() {
                 <Text style={styles.buttonText}>Scan</Text>
               </Pressable>
             </View>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/food')}>
-              <Text style={styles.link}>Create food</Text>
-            </Pressable>
+            <View style={[styles.row, { justifyContent: 'center' }]}>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/food')}>
+                <Text style={styles.link}>Create food</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/quick-food', params: { meal } })}>
+                <Text style={styles.link}>Quick entry</Text>
+              </Pressable>
+            </View>
             {!!error && !selected && <Text style={styles.error}>{error}</Text>}
           </View>
         }

@@ -72,7 +72,13 @@ export default function Diary() {
             )}
           </View>
           {!hidden && foods.map((food) => (
-            <EntryRow key={food.id} title={food.foodName} detail={`${food.quantityGrams} g · ${formatCalories(food)}\n${formatMacros(food)}`} onEdit={() => edit(food)} onDelete={() => run(deleteFoodIntake(food.id))} />
+            <EntryRow
+              key={food.id}
+              title={food.foodName}
+              detail={`${food.foodId ? `${food.quantityGrams} g · ` : ''}${formatCalories(food)}\n${formatMacros(food)}`}
+              onEdit={() => (food.foodId ? edit(food) : router.push({ pathname: '/quick-food', params: { id: food.id } }))}
+              onDelete={() => run(deleteFoodIntake(food.id))}
+            />
           ))}
         </View>
       ))}

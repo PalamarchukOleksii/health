@@ -5,8 +5,10 @@ import { dayQuery } from '@/day';
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
 export type Nutrition = { calories: number; proteinGrams: number; carbohydratesGrams: number; fatGrams: number };
-export type FoodIntake = Nutrition & { id: string; foodName: string; quantityGrams: number; mealType: number };
+// A quick entry has no food and no amount, only nutrients.
+export type FoodIntake = Nutrition & { id: string; foodId: string | null; foodName: string; quantityGrams: number; mealType: number };
 
+export const getFoodIntake = (id: string) => request<FoodIntake>(`/food-intakes/${id}`);
 export const getFoodIntakes = (date: string) => request<FoodIntake[]>(`/food-intakes?${dayQuery(date)}`);
 
 // For more than one day it is the average of the days with food.
@@ -51,4 +53,9 @@ export const formatMacros = ({ proteinGrams, carbohydratesGrams, fatGrams }: Nut
 export const trackFood = (foodId: string, quantityGrams: number, mealType: number) =>
   request('/food-intakes', 'POST', { foodQuantities: { [foodId]: quantityGrams }, mealType });
 export const updateFoodIntake = (id: string, quantityGrams: number, mealType: number) => request(`/food-intakes/${id}`, 'PUT', { quantityGrams, mealType });
+
+export type QuickFood = Omit<Nutrition, 'calories'> & { name: string; mealType: number };
+export const trackQuickFood = (entry: QuickFood) => request('/food-intakes/quick', 'POST', entry);
+export const updateQuickFood = (id: string, entry: QuickFood) => request(`/food-intakes/quick/${id}`, 'PUT', entry);
+
 export const deleteFoodIntake = (id: string) => request(`/food-intakes/${id}`, 'DELETE');
