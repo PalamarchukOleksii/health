@@ -1,13 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useCallback } from 'react';
 import { Alert, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { clearExercises, removeExercise, setExercises, useAddedExercises } from '@/addedExercises';
-import { deleteWorkout, finishWorkout, getWorkout, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
+import { clearExercises, moveExercise, removeExercise, useAddedExercises } from '@/addedExercises';
+import { deleteSet, deleteWorkout, finishWorkout, getWorkout, sumSets, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
 import { Button } from '@/components/Button';
-import { Pressable } from '@/components/Pressable';
+import { Fold } from '@/components/Fold';
 import { WorkoutExercise } from '@/components/WorkoutExercise';
 import { WorkoutTotals } from '@/components/WorkoutTotals';
 import { useStyles } from '@/styles';
@@ -15,24 +14,19 @@ import { useLoad } from '@/useLoad';
 import { useNow } from '@/useNow';
 
 export default function WorkoutScreen() {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: workout, error, setError, load, refresh } = useLoad(useCallback(() => getWorkout(id), [id]));
+  const { data: workout, error, setError, load, run, refresh } = useLoad(useCallback(() => getWorkout(id), [id]));
   const now = useNow();
   const added = useAddedExercises().filter((exercise) => exercise.workoutId === id);
 
   const sets = workout?.sets ?? [];
+  const totals = sumSets(sets);
   const names = new Map<string, string>();
   sets.filter((set) => !added.some(({ exerciseId }) => exerciseId === set.exerciseId)).forEach((set) => names.set(set.exerciseId, set.exerciseName));
   added.forEach(({ exerciseId, exerciseName }) => names.set(exerciseId, exerciseName));
   const exercises = [...names].map(([exerciseId, exerciseName]) => ({ workoutId: id, exerciseId, exerciseName }));
-
-  const move = (from: number, to: number) => {
-    const moved = [...exercises];
-    moved.splice(to, 0, ...moved.splice(from, 1));
-    setExercises(id, moved);
-  };
 
   const leave = (action: Promise<unknown>) =>
     action
@@ -41,6 +35,18 @@ export default function WorkoutScreen() {
         router.back();
       })
       .catch((e: Error) => setError(e.message));
+
+  const finish = () => {
+    const notDone = sets.filter((set) => set.isPlanned).length;
+    if (notDone === 0) {
+      leave(finishWorkout(id));
+      return;
+    }
+    Alert.alert('Finish workout?', `Sets that are not done are removed: ${notDone}.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Finish', onPress: () => leave(finishWorkout(id)) },
+    ]);
+  };
 
   const confirmDelete = () =>
     Alert.alert('Delete workout?', 'Its sets are deleted too.', [
@@ -60,11 +66,11 @@ export default function WorkoutScreen() {
             </View>
             <Text style={styles.muted}>{workoutTime(workout)}</Text>
           </View>
-          {sets.length > 0 && (
+          <Fold open={totals.sets > 0} gap={16}>
             <View style={styles.card}>
-              <WorkoutTotals totals={sumSets(sets)} />
+              <WorkoutTotals totals={totals} />
             </View>
-          )}
+          </Fold>
           {exercises.map(({ exerciseId, exerciseName }, position) => {
             const exerciseSets = sets.filter((set) => set.exerciseId === exerciseId);
             return (
@@ -75,31 +81,18 @@ export default function WorkoutScreen() {
                 name={exerciseName}
                 sets={exerciseSets}
                 onChange={load}
-                actions={
-                  <>
-                    {exerciseSets.length === 0 && (
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${exerciseName}`} hitSlop={8} onPress={() => removeExercise(id, exerciseId)}>
-                        <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={colors.placeholder} />
-                      </Pressable>
-                    )}
-                    {!workout.finishedAtUtc && position > 0 && (
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Move ${exerciseName} up`} hitSlop={8} onPress={() => move(position, position - 1)}>
-                        <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={colors.placeholder} />
-                      </Pressable>
-                    )}
-                    {!workout.finishedAtUtc && position < exercises.length - 1 && (
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Move ${exerciseName} down`} hitSlop={8} onPress={() => move(position, position + 1)}>
-                        <SymbolView name={{ ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' }} tintColor={colors.placeholder} />
-                      </Pressable>
-                    )}
-                  </>
-                }
+                actions={{
+                  position,
+                  count: exercises.length,
+                  onMove: workout.finishedAtUtc ? undefined : (to) => moveExercise(id, exercises, position, to),
+                  onRemove: exerciseSets.every((set) => set.isPlanned) ? () => run(Promise.all(exerciseSets.map((set) => deleteSet(id, set.id)))).then(() => removeExercise(id, exerciseId)) : undefined,
+                }}
               />
             );
           })}
           <Button label="Add exercise" onPress={() => router.push({ pathname: '/exercises', params: { workoutId: id } })} />
           {!workout.finishedAtUtc && (
-            <Button label="Finish workout" variant="outlined" onPress={() => leave(finishWorkout(id))} />
+            <Button label="Finish workout" variant="outlined" onPress={finish} />
           )}
           <Button variant="text" destructive label="Delete workout" onPress={confirmDelete} />
         </>

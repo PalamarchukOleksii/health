@@ -1,41 +1,36 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { View, type ColorValue } from 'react-native';
 import Swipeable, { SwipeDirection, type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { Fold, FOLD_MS } from '@/components/Fold';
 import { Pressable } from '@/components/Pressable';
 import { useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
 const EDIT_ICON: SymbolViewProps['name'] = { ios: 'pencil', android: 'edit', web: 'edit' };
+const DONE_ICON: SymbolViewProps['name'] = { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' };
+const NOT_DONE_ICON: SymbolViewProps['name'] = { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' };
 const DELETE_ICON: SymbolViewProps['name'] = { ios: 'trash', android: 'delete', web: 'delete' };
-const REMOVE_MS = 200;
 
-type Props = { name: string; onEdit?: () => void; onDelete?: () => unknown; children: (buttons: ReactNode) => ReactNode };
+type Props = { name: string; onEdit?: () => void; isDone?: boolean; onToggleDone?: () => void; onDelete?: () => unknown; children: (buttons: ReactNode) => ReactNode };
 
-// Lets an entry be edited and deleted with buttons or by swiping, whichever is chosen in settings.
-export function EntryActions({ name, onEdit, onDelete, children }: Props) {
+export function EntryActions({ name, onEdit, isDone, onToggleDone, onDelete, children }: Props) {
   const { colors, styles } = useStyles();
   const { swipeActions: swipe, swipeLeftDeletes } = useSettings();
   const row = useRef<SwipeableMethods>(null);
-  const height = useSharedValue(0);
-  const visible = useSharedValue(1);
-
-  const folding = useAnimatedStyle(() => ({
-    height: visible.get() === 1 ? 'auto' : height.get() * visible.get(),
-    opacity: visible.get(),
-    marginBottom: -8 * (1 - visible.get()), // the gap between entries
-  }));
+  const [removing, setRemoving] = useState(false);
 
   const remove = onDelete && (() => {
-    visible.set(withTiming(0, { duration: REMOVE_MS }));
+    setRemoving(true);
     setTimeout(async () => {
       await onDelete();
-      // Still here if it could not be deleted.
-      visible.set(1);
-      row.current?.close();
-    }, REMOVE_MS);
+      // Shown again if it could not be deleted. A deleted one needs a moment to leave the list.
+      setTimeout(() => {
+        setRemoving(false);
+        row.current?.close();
+      }, FOLD_MS);
+    }, FOLD_MS);
   });
 
   const buttons = !swipe && (
@@ -43,6 +38,11 @@ export function EntryActions({ name, onEdit, onDelete, children }: Props) {
       {onEdit && (
         <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${name}`} hitSlop={8} onPress={onEdit}>
           <SymbolView name={EDIT_ICON} tintColor={colors.placeholder} />
+        </Pressable>
+      )}
+      {onToggleDone && (
+        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: isDone }} accessibilityLabel={`${name} done`} hitSlop={8} onPress={onToggleDone}>
+          <SymbolView name={isDone ? DONE_ICON : NOT_DONE_ICON} tintColor={isDone ? colors.primary : colors.placeholder} />
         </Pressable>
       )}
       {remove && (
@@ -53,11 +53,13 @@ export function EntryActions({ name, onEdit, onDelete, children }: Props) {
     </>
   );
 
-  const swipeEdit = onEdit && (() => {
+  const edit = onToggleDone ?? onEdit;
+  const swipeEdit = edit && (() => {
     row.current?.close();
-    onEdit();
+    edit();
   });
-  const editAction = { run: swipeEdit, icon: EDIT_ICON, color: colors.primary, iconColor: colors.onPrimary };
+  const editIcon = !onToggleDone ? EDIT_ICON : isDone ? NOT_DONE_ICON : DONE_ICON;
+  const editAction = { run: swipeEdit, icon: editIcon, color: colors.primary, iconColor: colors.onPrimary };
   const deleteAction = { run: remove, icon: DELETE_ICON, color: colors.error, iconColor: colors.onError };
   const [onLeft, onRight] = swipeLeftDeletes ? [deleteAction, editAction] : [editAction, deleteAction];
 
@@ -70,22 +72,20 @@ export function EntryActions({ name, onEdit, onDelete, children }: Props) {
     ));
 
   return (
-    <Animated.View style={[{ overflow: 'hidden' }, folding]}>
-      <View onLayout={({ nativeEvent }) => height.set(nativeEvent.layout.height)}>
-        {swipe ? (
-          <Swipeable
-            ref={row}
-            overshootLeft={false}
-            overshootRight={false}
-            renderLeftActions={background(onRight)}
-            renderRightActions={background(onLeft)}
-            onSwipeableWillOpen={(direction) => (direction === SwipeDirection.LEFT ? onLeft : onRight).run?.()}>
-            {children(buttons)}
-          </Swipeable>
-        ) : (
-          children(buttons)
-        )}
-      </View>
-    </Animated.View>
+    <Fold open={!removing}>
+      {swipe ? (
+        <Swipeable
+          ref={row}
+          overshootLeft={false}
+          overshootRight={false}
+          renderLeftActions={background(onRight)}
+          renderRightActions={background(onLeft)}
+          onSwipeableWillOpen={(direction) => (direction === SwipeDirection.LEFT ? onLeft : onRight).run?.()}>
+          {children(buttons)}
+        </Swipeable>
+      ) : (
+        children(buttons)
+      )}
+    </Fold>
   );
 }

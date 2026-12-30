@@ -5,10 +5,9 @@ import { EntryRow } from '@/components/EntryRow';
 import { changeSettings, useSettings } from '@/settings';
 import { useStyles } from '@/styles';
 
-// The value is whether it deletes.
 const ACTIONS = [
   { value: true, label: 'Delete' },
-  { value: false, label: 'Edit' },
+  { value: false, label: 'Edit or done' },
 ];
 
 export default function EntryActionsSettings() {

@@ -1,8 +1,11 @@
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
+import { setExercises } from '@/addedExercises';
+import { deleteRoutine, getRoutines, type Routine } from '@/api/routines';
 import { formatMinutes, getWorkouts, getWorkoutTotal, startWorkout, workoutDate, workoutDuration, workoutTime } from '@/api/workouts';
 import { Button } from '@/components/Button';
+import { EntryRow } from '@/components/EntryRow';
 import { Metric } from '@/components/Metric';
 import { Pressable } from '@/components/Pressable';
 import { TabScreen } from '@/components/TabScreen';
@@ -15,20 +18,23 @@ import { useNow } from '@/useNow';
 const open = (id: string) => router.push({ pathname: '/workout', params: { id } });
 
 async function getData() {
-  const [workouts, total] = await Promise.all([getWorkouts(), getWorkoutTotal(isoDate(0), 7)]);
-  return { workouts, total };
+  const [workouts, total, routines] = await Promise.all([getWorkouts(), getWorkoutTotal(isoDate(0), 7), getRoutines()]);
+  return { workouts, total, routines };
 }
 
 export default function Workouts() {
   const { styles } = useStyles();
-  const { data, error, setError, refresh } = useLoad(getData);
+  const { data, error, setError, run, refresh } = useLoad(getData);
   const workouts = data?.workouts;
   const now = useNow();
   const current = workouts?.find((workout) => !workout.finishedAtUtc);
 
-  const start = () =>
-    startWorkout()
-      .then(({ id }) => open(id))
+  const start = (routine?: Routine) =>
+    startWorkout(routine?.id)
+      .then(({ id }) => {
+        setExercises(id, routine?.exercises ?? []);
+        open(id);
+      })
       .catch((e: Error) => setError(e.message));
 
   return (
@@ -47,7 +53,24 @@ export default function Workouts() {
         <Button label={current ? 'Continue workout' : 'Start workout'} onPress={() => (current ? open(current.id) : start())} />
       )}
       {!!error && <Text style={styles.error}>{error}</Text>}
+      {data && (
+        <View style={styles.list}>
+          <Text style={styles.heading}>Routines</Text>
+          {data.routines.map((routine) => (
+            <EntryRow
+              key={routine.id}
+              title={routine.name}
+              detail={routine.exercises.map(({ exerciseName, sets }) => (sets.length > 0 ? `${sets.length} × ${exerciseName}` : exerciseName)).join(', ')}
+              action={!current && <Button compact variant="outlined" label="Start" onPress={() => start(routine)} />}
+              onEdit={() => router.push({ pathname: '/routine', params: { id: routine.id } })}
+              onDelete={() => run(deleteRoutine(routine.id))}
+            />
+          ))}
+          <Button variant="text" label="Create routine" onPress={() => router.push('/routine')} />
+        </View>
+      )}
       <View style={styles.list}>
+        {!!workouts?.length && <Text style={styles.heading}>History</Text>}
         {workouts?.map((workout) => (
           <Pressable key={workout.id} style={styles.card} accessibilityRole="button" onPress={() => open(workout.id)}>
             <View style={styles.row}>

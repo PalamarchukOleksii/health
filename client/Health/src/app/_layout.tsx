@@ -31,6 +31,7 @@ export default function RootLayout() {
           <Stack.Screen name="log-food" options={{ title: 'Add food' }} />
           <Stack.Screen name="quick-food" options={{ title: 'Quick entry', presentation: 'formSheet', sheetAllowedDetents: [0.9], sheetGrabberVisible: true }} />
           <Stack.Screen name="workout" options={{ title: 'Workout' }} />
+          <Stack.Screen name="routine" options={{ title: 'Routine' }} />
           <Stack.Screen name="exercises" options={{ title: 'Add exercise' }} />
           <Stack.Screen name="exercise" options={{ title: 'Create exercise' }} />
         </Stack.Protected>
