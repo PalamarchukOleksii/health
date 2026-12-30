@@ -28,6 +28,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .WithOne()
             .HasForeignKey<DailyGoals>(g => g.UserId);
 
+        modelBuilder.Entity<Food>()
+            .HasIndex(f => new { f.UserId, f.Barcode })
+            .IsUnique();
+
         modelBuilder.Entity<FoodIntake>()
             .HasOne(f => f.Food)
             .WithMany(f => f.FoodIntakes)

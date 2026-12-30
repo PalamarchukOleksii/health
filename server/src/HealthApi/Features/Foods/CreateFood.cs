@@ -12,7 +12,8 @@ public static class CreateFood
         [Required] string Name,
         [Range(0.0, 1.0)] decimal ProteinGramsPerGram,
         [Range(0.0, 1.0)] decimal CarbohydratesGramsPerGram,
-        [Range(0.0, 1.0)] decimal FatGramsPerGram) : IValidatableObject
+        [Range(0.0, 1.0)] decimal FatGramsPerGram,
+        [RegularExpression(@"^\d{8,14}$", ErrorMessage = "A barcode has 8 to 14 digits.")] string? Barcode) : IValidatableObject
     {
         IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext context)
         {
@@ -37,10 +38,16 @@ public static class CreateFood
             return Results.Problem("Food already exists.", statusCode: StatusCodes.Status409Conflict);
         }
 
+        if (request.Barcode is not null && await db.Foods.Where(Food.VisibleTo(user.UserId)).AnyAsync(f => f.Barcode == request.Barcode, ct))
+        {
+            return Results.Problem("Another food has this barcode.", statusCode: StatusCodes.Status409Conflict);
+        }
+
         var food = new Food
         {
             Id = Guid.NewGuid(),
             Name = normalizedName,
+            Barcode = request.Barcode,
             UserId = user.UserId,
             ProteinGramsPerGram = request.ProteinGramsPerGram,
             CarbohydratesGramsPerGram = request.CarbohydratesGramsPerGram,

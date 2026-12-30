@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230093355_AddToFailure";
+    public override string LastMigrationId => "20261230095616_AddFoodBarcode";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -86,6 +86,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("AlcoholGramsPerGram")
                     .HasColumnType("numeric");
 
+                b.Property<string>("Barcode")
+                    .HasColumnType("text");
+
                 b.Property<decimal>("CarbohydratesGramsPerGram")
                     .HasColumnType("numeric");
 
@@ -104,7 +107,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("UserId");
+                b.HasIndex("UserId", "Barcode")
+                    .IsUnique();
 
                 b.ToTable("Foods");
             });

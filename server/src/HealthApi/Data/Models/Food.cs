@@ -7,6 +7,7 @@ public class Food
     public Guid Id { get; set; }
     public Guid? UserId { get; set; }
     public required string Name { get; set; }
+    public string? Barcode { get; set; }
     public decimal ProteinGramsPerGram { get; set; }
     public decimal CarbohydratesGramsPerGram { get; set; }
     public decimal FatGramsPerGram { get; set; }
