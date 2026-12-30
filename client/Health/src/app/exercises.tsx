@@ -1,16 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, SectionList, Text, TextInput, View } from 'react-native';
+import { Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addExercise } from '@/addedExercises';
 import { EQUIPMENT, getExercises, MUSCLES, type Exercise } from '@/api/exercises';
 import { Dropdown } from '@/components/Dropdown';
+import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
 export default function Exercises() {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { workoutId } = useLocalSearchParams<{ workoutId: string }>();
   const { data: exercises = [], error, refresh } = useLoad(getExercises);
@@ -43,7 +44,7 @@ export default function Exercises() {
       {...refresh}
       ListHeaderComponent={
         <View style={styles.listHeader}>
-          <TextInput style={styles.input} placeholderTextColor={colors.placeholder} placeholder="Search exercises" value={search} onChangeText={setSearch} />
+          <Input placeholder="Search exercises" value={search} onChangeText={setSearch} />
           <View style={styles.row}>
             <Dropdown label="All muscles" options={MUSCLES} value={muscle} onChange={setMuscle} />
             <Dropdown label="All equipment" options={EQUIPMENT} value={equipment} onChange={setEquipment} />

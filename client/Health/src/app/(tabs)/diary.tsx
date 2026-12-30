@@ -3,7 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { deleteFoodIntake, getFoodIntakes, MEALS, sumNutrition, updateFoodIntake, type FoodIntake, type Nutrition } from '@/api/diary';
+import { deleteFoodIntake, formatCalories, formatMacros, getFoodIntakes, MEALS, nutritionFor, sumNutrition, updateFoodIntake, type FoodIntake } from '@/api/diary';
 import { getCalorieGoal, getGoals } from '@/api/goals';
 import { AmountDialog } from '@/components/AmountDialog';
 import { DayScreen } from '@/components/DayScreen';
@@ -14,10 +14,6 @@ import { useDay } from '@/useDay';
 import { useLoad } from '@/useLoad';
 
 const NO_FOOD: FoodIntake[] = [];
-
-const formatCalories = ({ calories }: Nutrition) => `${Math.round(calories).toLocaleString()} kcal`;
-const formatMacros = ({ proteinGrams, carbohydratesGrams, fatGrams }: Nutrition) =>
-  `Protein ${Math.round(proteinGrams)} g · Carbs ${Math.round(carbohydratesGrams)} g · Fat ${Math.round(fatGrams)} g`;
 
 export default function Diary() {
   const { colors, styles } = useStyles();
@@ -81,7 +77,18 @@ export default function Diary() {
         </View>
       ))}
       {editing && (
-        <AmountDialog title={editing.foodName} label="Grams" initial={editing.quantityGrams} error={error} onSave={(grams) => run(updateFoodIntake(editing.id, grams, editing.mealType), () => edit())} onClose={() => edit()} />
+        <AmountDialog
+          title={editing.foodName}
+          unit="g"
+          initial={editing.quantityGrams}
+          details={(grams) => {
+            const total = nutritionFor(editing, grams);
+            return `${formatCalories(total)}\n${formatMacros(total)}`;
+          }}
+          error={error}
+          onSave={(grams) => run(updateFoodIntake(editing.id, grams, editing.mealType), () => edit())}
+          onClose={() => edit()}
+        />
       )}
     </DayScreen>
   );

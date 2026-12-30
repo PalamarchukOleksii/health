@@ -1,25 +1,28 @@
 import { useState } from 'react';
-import { TextInput } from 'react-native';
+import { Text } from 'react-native';
 
 import { Dialog } from '@/components/Dialog';
+import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 
 type Props = {
   title: string;
-  label: string;
+  unit: 'g' | 'ml';
   initial?: number;
+  details?: (amount: number) => string;
   error: string;
   onSave: (amount: number) => void;
   onClose: () => void;
 };
 
-export function AmountDialog({ title, label, initial, error, onSave, onClose }: Props) {
-  const { colors, styles } = useStyles();
+export function AmountDialog({ title, unit, initial, details, error, onSave, onClose }: Props) {
+  const { styles } = useStyles();
   const [amount, setAmount] = useState(initial ? String(initial) : '');
 
   return (
     <Dialog title={title} error={error} onSave={() => onSave(Number(amount))} onClose={onClose}>
-      <TextInput style={styles.input} accessibilityLabel={label} placeholderTextColor={colors.placeholder} placeholder={label} value={amount} onChangeText={setAmount} keyboardType="number-pad" autoFocus />
+      <Input unit={unit} accessibilityLabel={`Amount in ${unit}`} value={amount} onChangeText={setAmount} keyboardType="number-pad" autoFocus />
+      {details && <Text style={styles.muted}>{details(Number(amount) || 0)}</Text>}
     </Dialog>
   );
 }

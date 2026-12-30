@@ -1,10 +1,12 @@
 import { MenuView } from '@expo/ui/community/menu';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { SET_TYPES, type SetInput } from '@/api/workouts';
+import { Checkbox } from '@/components/Checkbox';
 import { EntryActions } from '@/components/EntryActions';
+import { Input } from '@/components/Input';
 import { toNumber } from '@/number';
 import { useStyles } from '@/styles';
 
@@ -58,20 +60,9 @@ export function SetRow({ position, saved, previous, onSave, onDelete }: Props) {
                 </View>
               </MenuView>
             </View>
-            <TextInput style={[styles.input, styles.setInput]} accessibilityLabel={`Set ${position} weight in kilograms`} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" selectTextOnFocus />
-            <TextInput style={[styles.input, styles.setInput]} accessibilityLabel={`Set ${position} reps`} value={reps} onChangeText={setReps} keyboardType="number-pad" selectTextOnFocus />
-            <Pressable
-              style={styles.setFailure}
-              accessibilityRole="checkbox"
-              accessibilityLabel={`Set ${position} to failure`}
-              accessibilityState={{ checked: toFailure }}
-              hitSlop={8}
-              onPress={() => setToFailure(!toFailure)}>
-              <SymbolView
-                name={toFailure ? { ios: 'checkmark.square.fill', android: 'check_box', web: 'check_box' } : { ios: 'square', android: 'check_box_outline_blank', web: 'check_box_outline_blank' }}
-                tintColor={toFailure ? colors.primary : colors.placeholder}
-              />
-            </Pressable>
+            <Input compact accessibilityLabel={`Set ${position} weight in kilograms`} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" selectTextOnFocus />
+            <Input compact accessibilityLabel={`Set ${position} reps`} value={reps} onChangeText={setReps} keyboardType="number-pad" selectTextOnFocus />
+            <Checkbox style={styles.setFailure} label={`Set ${position} to failure`} hideLabel checked={toFailure} onChange={() => setToFailure(!toFailure)} />
             {buttons}
           </View>
           {previous && (

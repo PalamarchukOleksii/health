@@ -1,16 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, SectionList, Text, TextInput, View } from 'react-native';
+import { Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MEALS, trackFood } from '@/api/diary';
-import { getFoods, type Food } from '@/api/foods';
+import { formatCalories, formatMacros, MEALS, trackFood } from '@/api/diary';
+import { foodNutrition, getFoods, type Food } from '@/api/foods';
 import { AmountDialog } from '@/components/AmountDialog';
+import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 import { useLoad } from '@/useLoad';
 
 export default function LogFood() {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const meal = Number(useLocalSearchParams<{ meal: string }>().meal);
   const { data: foods = [], error, setError, refresh } = useLoad(getFoods);
@@ -46,7 +47,7 @@ export default function LogFood() {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.heading}>{MEALS[meal]}</Text>
-            <TextInput style={styles.input} placeholderTextColor={colors.placeholder} placeholder="Search foods" value={search} onChangeText={setSearch} />
+            <Input placeholder="Search foods" value={search} onChangeText={setSearch} />
             <Pressable accessibilityRole="button" onPress={() => router.push('/food')}>
               <Text style={styles.link}>Create food</Text>
             </Pressable>
@@ -57,11 +58,23 @@ export default function LogFood() {
         renderItem={({ item }) => (
           <Pressable style={styles.card} accessibilityRole="button" onPress={() => select(item)}>
             <Text style={styles.text}>{item.name}</Text>
-            <Text style={styles.muted}>{item.calories} kcal per 100 g</Text>
+            <Text style={styles.muted}>{formatCalories(item)} per 100 g</Text>
           </Pressable>
         )}
       />
-      {selected && <AmountDialog title={selected.name} label="Grams" error={error} onSave={(grams) => save(selected, grams)} onClose={() => select()} />}
+      {selected && (
+        <AmountDialog
+          title={selected.name}
+          unit="g"
+          details={(grams) => {
+            const total = foodNutrition(selected, grams);
+            return `${formatCalories(total)}\n${formatMacros(total)}`;
+          }}
+          error={error}
+          onSave={(grams) => save(selected, grams)}
+          onClose={() => select()}
+        />
+      )}
     </>
   );
 }

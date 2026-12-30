@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { deleteGoals, getGoals, goalCalories, goalGrams, goalPercents, NUTRIENTS, setGoals, type NutrientGoals } from '@/api/goals';
 import { Choice } from '@/components/Choice';
+import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 
 const NO_NUTRIENTS: NutrientGoals = { proteinGrams: null, carbohydratesGrams: null, fatGrams: null };
@@ -67,17 +68,17 @@ export default function GoalsForm() {
     }
   };
 
-  const input = (key: string, label: string, value: number | null, onChange: (value: number | null) => void) => (
+  const input = (key: string, label: string, unit: string, value: number | null, onChange: (value: number | null) => void) => (
     <View key={key} style={styles.field}>
       <Text style={styles.muted}>{label}</Text>
-      <TextInput style={styles.input} accessibilityLabel={label} value={toText(value)} onChangeText={(text) => onChange(toGoal(text.replace(/\D/g, '')))} keyboardType="number-pad" />
+      <Input unit={unit} accessibilityLabel={label} value={toText(value)} onChangeText={(text) => onChange(toGoal(text.replace(/\D/g, '')))} keyboardType="number-pad" />
     </View>
   );
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Text style={styles.muted}>Goals are optional. Leave a field empty for no goal.</Text>
-      {input('water', 'Water, ml per day', water, setWater)}
+      {input('water', 'Water per day', 'ml', water, setWater)}
       <Choice
         options={[
           { value: false, label: 'Grams' },
@@ -86,11 +87,11 @@ export default function GoalsForm() {
         value={byPercent}
         onChange={switchTo}
       />
-      {byPercent && input('calories', 'Total calories, kcal per day', calories, (value) => changePercents(value, percents))}
+      {byPercent && input('calories', 'Total calories per day', 'kcal', calories, (value) => changePercents(value, percents))}
       {NUTRIENTS.map(({ key, label }) =>
         byPercent
-          ? input(key, `${label}, %${grams[key] === null ? '' : ` = ${grams[key]} g`}`, percents[key], (value) => changePercents(calories, { ...percents, [key]: value }))
-          : input(key, `${label}, g per day`, grams[key], (value) => setGrams({ ...grams, [key]: value })),
+          ? input(key, `${label}${grams[key] === null ? '' : ` = ${grams[key]} g`}`, '%', percents[key], (value) => changePercents(calories, { ...percents, [key]: value }))
+          : input(key, `${label} per day`, 'g', grams[key], (value) => setGrams({ ...grams, [key]: value })),
       )}
       {!byPercent && <Text style={styles.text}>Total: {goalCalories(grams).toLocaleString()} kcal</Text>}
       {!!error && <Text style={styles.error}>{error}</Text>}

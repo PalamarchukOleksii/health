@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { createFood, getFood, updateFood } from '@/api/foods';
 import { toNumber } from '@/number';
+import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 
 const NUTRIENTS = [
@@ -49,12 +50,12 @@ export default function FoodForm() {
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={styles.field}>
         <Text style={styles.muted}>Name</Text>
-        <TextInput style={styles.input} accessibilityLabel="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
+        <Input accessibilityLabel="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
       </View>
       {NUTRIENTS.map(({ key, label }) => (
         <View key={key} style={styles.field}>
-          <Text style={styles.muted}>{label}, g per 100 g</Text>
-          <TextInput style={styles.input} accessibilityLabel={`${label}, grams per 100 grams`} value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
+          <Text style={styles.muted}>{label} per 100 g</Text>
+          <Input unit="g" accessibilityLabel={`${label}, grams per 100 grams`} value={form[key]} onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType="decimal-pad" />
         </View>
       ))}
       {!!error && <Text style={styles.error}>{error}</Text>}

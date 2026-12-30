@@ -39,7 +39,7 @@ export default function QuickWater() {
           ))}
         </View>
       </ScrollView>
-      {editing !== undefined && <AmountDialog title="Quick amount" label="Amount in ml" initial={editing} error={error} onSave={save} onClose={() => edit()} />}
+      {editing !== undefined && <AmountDialog title="Quick amount" unit="ml" initial={editing} error={error} onSave={save} onClose={() => edit()} />}
     </>
   );
 }

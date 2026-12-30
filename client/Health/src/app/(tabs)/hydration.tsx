@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { getGoals } from '@/api/goals';
 import { deleteWater, getWater, trackWater, updateWater, type WaterIntake } from '@/api/water';
 import { AmountDialog } from '@/components/AmountDialog';
 import { DayScreen } from '@/components/DayScreen';
 import { EntryRow } from '@/components/EntryRow';
+import { Input } from '@/components/Input';
 import { useQuickWater } from '@/quickWater';
 import { useStyles } from '@/styles';
 import { useDay } from '@/useDay';
@@ -16,7 +17,7 @@ const NO_WATER: WaterIntake[] = [];
 const formatTime = (utc: string) => new Date(utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 export default function Hydration() {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { daysAgo, goTo, data: entries, error, setError, run, refresh } = useDay(getWater, NO_WATER);
   const goal = useLoad(getGoals).data?.waterMl;
   const quickAmounts = useQuickWater();
@@ -42,7 +43,7 @@ export default function Hydration() {
             ))}
           </View>
           <View style={styles.row}>
-            <TextInput style={[styles.input, { flex: 1 }]} placeholderTextColor={colors.placeholder} placeholder="Amount in ml" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
+            <Input style={{ flex: 1 }} unit="ml" placeholder="Amount" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
             <Pressable style={styles.button} accessibilityRole="button" onPress={() => run(trackWater(Number(amount)), () => setAmount(''))}>
               <Text style={styles.buttonText}>Add</Text>
             </Pressable>
@@ -56,7 +57,7 @@ export default function Hydration() {
         ))}
       </View>
       {editing && (
-        <AmountDialog title="Edit water" label="Amount in ml" initial={editing.amountMl} error={error} onSave={(ml) => run(updateWater(editing.id, ml), () => edit())} onClose={() => edit()} />
+        <AmountDialog title="Edit water" unit="ml" initial={editing.amountMl} error={error} onSave={(ml) => run(updateWater(editing.id, ml), () => edit())} onClose={() => edit()} />
       )}
     </DayScreen>
   );

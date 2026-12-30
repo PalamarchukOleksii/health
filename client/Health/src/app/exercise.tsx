@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { createExercise, EQUIPMENT, MUSCLES } from '@/api/exercises';
 import { Dropdown } from '@/components/Dropdown';
+import { Input } from '@/components/Input';
 import { useStyles } from '@/styles';
 
 export default function ExerciseForm() {
@@ -22,7 +23,7 @@ export default function ExerciseForm() {
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled">
       <View style={styles.field}>
         <Text style={styles.muted}>Name</Text>
-        <TextInput style={styles.input} accessibilityLabel="Name" value={name} onChangeText={setName} />
+        <Input accessibilityLabel="Name" value={name} onChangeText={setName} />
       </View>
       <View style={styles.row}>
         <Dropdown label="Muscle" options={MUSCLES} value={muscle} onChange={setMuscle} />
