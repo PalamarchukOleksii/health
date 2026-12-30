@@ -34,6 +34,7 @@ export default function RootLayout() {
           <Stack.Screen name="customize-glance" options={{ title: 'Customize At a Glance' }} />
           <Stack.Screen name="theme" options={{ title: 'Theme' }} />
           <Stack.Screen name="entry-actions" options={{ title: 'Edit and delete' }} />
+          <Stack.Screen name="export" options={{ title: 'Export my data' }} />
           <Stack.Screen name="food" options={{ title: 'Food' }} />
           <Stack.Screen name="recipe" options={{ title: 'Recipe' }} />
           <Stack.Screen name="portions" options={{ title: 'Portions' }} />

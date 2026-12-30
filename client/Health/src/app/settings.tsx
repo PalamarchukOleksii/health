@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { logout } from '@/api/auth';
 import { getHealth } from '@/api/health';
+import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { DeleteAccountDialog } from '@/components/DeleteAccountDialog';
 import { getServer } from '@/server';
 import { getUsername } from '@/session';
@@ -37,6 +38,7 @@ export default function Settings() {
   const { colors, styles } = useStyles();
   const { bottom } = useSafeAreaInsets();
   const [username] = useState(getUsername);
+  const [changingPassword, setChangingPassword] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { data: health, error } = useLoad(getHealth);
 
@@ -60,11 +62,16 @@ export default function Settings() {
           </FieldGroup.Section>
           <FieldGroup.Section title="Account">
             <ListItem supportingText={username}>Signed in as</ListItem>
+            <ListItem onPress={() => setChangingPassword(true)}>Change password</ListItem>
+            <ListItem trailing={chevron} onPress={() => router.push('/export')}>
+              Export my data
+            </ListItem>
             <ListItem onPress={logout}>Log out</ListItem>
             <ListItem onPress={() => setDeleting(true)}>Delete account</ListItem>
           </FieldGroup.Section>
         </FieldGroup>
       </Host>
+      {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
       {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </View>
   );
