@@ -34,7 +34,6 @@ export function SetRow({ position, saved, previous, saveDelay = 800, canBeDone, 
     pending.current = save;
     const timer = setTimeout(() => pending.current?.(), saveDelay);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weight, reps, type, toFailure]);
 
   useEffect(() => () => pending.current?.(), []);
