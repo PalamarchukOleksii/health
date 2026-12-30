@@ -43,8 +43,9 @@ public static class UpdateFood
             return Results.Problem("Another food has this barcode.", statusCode: StatusCodes.Status409Conflict);
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var updated = await db.Foods
-            .Where(f => f.Id == id && f.UserId == user.UserId)
+            .Where(f => f.Id == id && f.UserId == user.UserId && !f.Ingredients.Any())
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(f => f.Name, normalizedName)
                 .SetProperty(f => f.Barcode, request.Barcode)
@@ -52,6 +53,20 @@ public static class UpdateFood
                 .SetProperty(f => f.CarbohydratesGramsPerGram, request.CarbohydratesGramsPerGram)
                 .SetProperty(f => f.FatGramsPerGram, request.FatGramsPerGram), ct);
 
-        return updated == 0 ? Results.NotFound() : Results.NoContent();
+        if (updated == 0)
+        {
+            return Results.NotFound();
+        }
+
+        var recipes = await db.Foods
+            .Include(f => f.Ingredients)
+            .ThenInclude(i => i.Food)
+            .Where(f => f.Ingredients.Any(i => i.FoodId == id))
+            .ToListAsync(ct);
+        recipes.ForEach(recipe => recipe.SetNutrientsFromIngredients());
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return Results.NoContent();
     }
 }

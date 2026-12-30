@@ -21,7 +21,7 @@ public static class DeleteFood
         catch (PostgresException ex) when (ex.SqlState
             is PostgresErrorCodes.RestrictViolation or PostgresErrorCodes.ForeignKeyViolation)
         {
-            return Results.Problem("Food is used by logged food intakes and cannot be deleted.", statusCode: StatusCodes.Status409Conflict);
+            return Results.Problem("Food is used by logged food intakes or recipes and cannot be deleted.", statusCode: StatusCodes.Status409Conflict);
         }
     }
 }
