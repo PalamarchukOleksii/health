@@ -2,7 +2,6 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useStyles } from '@/styles';
 
-// The tab in the middle is the one the app opens with.
 export const unstable_settings = { anchor: '(glance)' };
 
 export default function TabLayout() {

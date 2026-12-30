@@ -1,7 +1,6 @@
 export type WidgetType = 'food' | 'water' | 'workout' | 'weight';
 export type FoodChartType = 'caloriesChart' | 'proteinChart' | 'carbsChart' | 'fatChart';
 export type ChartType = FoodChartType | 'waterChart' | 'weightChart' | 'muscleChart' | 'exerciseChart';
-// An exercise chart has the id and the name of the exercise in shown.
 export type Widget = { id: string; type: WidgetType | ChartType; days: number; shown: string[] };
 
 type Item = { key: string; label: string };

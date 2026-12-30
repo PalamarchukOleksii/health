@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 import type { MuscleChartData } from '@/api/charts';
 import { useStyles } from '@/styles';
 
-// Clockwise from the top right corner.
 const GROUPS = [
   { name: 'Shoulders', muscles: ['shoulders', 'neck'] },
   { name: 'Arms', muscles: ['biceps', 'triceps', 'forearms'] },

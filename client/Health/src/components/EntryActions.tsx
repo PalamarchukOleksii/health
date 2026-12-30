@@ -25,7 +25,6 @@ export function EntryActions({ name, gap, onEdit, isDone, onToggleDone, onDelete
     setRemoving(true);
     setTimeout(async () => {
       await onDelete();
-      // Shown again if it could not be deleted. A deleted one needs a moment to leave the list.
       setTimeout(() => {
         setRemoving(false);
         row.current?.close();

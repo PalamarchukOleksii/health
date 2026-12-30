@@ -17,7 +17,6 @@ public record RecipeRequest(
         }
     }
 
-    // Null when a food is unknown or is a recipe itself.
     public async Task<List<RecipeIngredient>?> GetIngredients(Guid userId, AppDbContext db, CancellationToken ct)
     {
         var foods = await db.Foods

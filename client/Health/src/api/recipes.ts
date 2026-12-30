@@ -14,7 +14,6 @@ export const getRecipe = (id: string) => request<Recipe>(`/recipes/${id}`);
 export const createRecipe = (name: string, ingredients: Ingredient[]) => request('/recipes', 'POST', toRequest(name, ingredients));
 export const updateRecipe = (id: string, name: string, ingredients: Ingredient[]) => request(`/recipes/${id}`, 'PUT', toRequest(name, ingredients));
 
-// A recipe can't be an ingredient, so its own ingredients are used, in the amount that was eaten.
 export async function getMealIngredients(date: string, meal: number) {
   const [entries, foods] = await Promise.all([getFoodIntakes(date), getFoods()]);
   const amounts = new Map<string, number>();

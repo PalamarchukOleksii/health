@@ -23,7 +23,6 @@ const getLatestWorkout = async () => {
   return latest && getWorkout(latest.id);
 };
 
-// Today is not over yet and would make an average too low, so it only counts when no other day is logged.
 async function getAverage<T extends { daysLogged: number }>(getTotal: (date: string, days: number) => Promise<T>, days: number) {
   const average = days > 1 ? await getTotal(isoDate(1), days) : undefined;
   return average?.daysLogged ? average : getTotal(isoDate(0), days);

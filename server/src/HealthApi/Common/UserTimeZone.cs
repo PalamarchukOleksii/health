@@ -2,7 +2,6 @@ namespace HealthApi.Common;
 
 public record UserTimeZone(TimeZoneInfo Zone)
 {
-    // Lets endpoints take an IANA name such as "Europe/Kyiv" from the query string.
     public static bool TryParse(string? value, out UserTimeZone? result)
     {
         result = TimeZoneInfo.TryFindSystemTimeZoneById(value ?? "", out var zone) ? new UserTimeZone(zone) : null;

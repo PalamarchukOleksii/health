@@ -13,7 +13,6 @@ export function ProgressCircle({ value, goal, size, children }: Props) {
   const radius = size / 2;
   const angle = Math.min(value / goal, 1) * 360;
 
-  // Each half shows a half ring that turns into view, first the right one and then the left one.
   const half = (side: 'left' | 'right', turned: number) => (
     <View style={[styles.circleHalf, { [side]: 0, width: radius }]}>
       <View style={{ position: 'absolute', [side]: 0, width: size, height: size, transform: [{ rotate: `${turned - 180}deg` }] }}>

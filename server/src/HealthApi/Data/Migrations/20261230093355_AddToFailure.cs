@@ -17,7 +17,6 @@ public partial class _20261230093355_AddToFailure : Migration
             nullable: false,
             defaultValue: false);
 
-        // Failure used to be a set type.
         migrationBuilder.Sql("""UPDATE "WorkoutSets" SET "Type" = 0, "ToFailure" = TRUE WHERE "Type" = 3""");
     }
 

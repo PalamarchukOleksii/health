@@ -14,7 +14,7 @@ export function useDay<T>(fetchDay: (date: string) => Promise<T>, empty: T) {
     (day: number) =>
       fetchDay(isoDate(day))
         .then((result) => {
-          if (day !== shownDay.current) return; // the user has moved to another day
+          if (day !== shownDay.current) return;
           setData(result);
           setError('');
         })

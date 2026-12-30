@@ -7,7 +7,6 @@ namespace HealthApi.Data.Migrations;
 /// <inheritdoc />
 public partial class _20261230115450_RenameDailyGoals : Migration
 {
-    // Written by hand, the generated version drops the table with its data.
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {

@@ -39,7 +39,6 @@ public static class GetExerciseProgress
             }));
     }
 
-    // The Epley formula.
     private static decimal OneRepMax(decimal weightKg, int reps) =>
         reps == 1 ? weightKg : decimal.Round(weightKg * (1 + reps / 30m), 1);
 }

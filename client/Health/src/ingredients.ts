@@ -1,7 +1,6 @@
 import type { Ingredient } from '@/api/recipes';
 import { createStore } from '@/store';
 
-// Shared by the recipe form and the food list where its ingredients are picked.
 const store = createStore<Ingredient[]>('ingredients', []);
 
 export const useIngredients = store.useValue;

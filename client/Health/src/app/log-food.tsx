@@ -132,7 +132,6 @@ export default function LogFood() {
         </List>
       </Host>
       {scanning && <BarcodeScanner onScan={scan} onClose={() => setScanning(false)} />}
-      {/* Closed while the portions are open, because it would stay on top of them. */}
       {selected && isFocused && (
         <AmountDialog
           title={selected.name}

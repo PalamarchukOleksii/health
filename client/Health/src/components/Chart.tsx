@@ -12,7 +12,6 @@ const DOT = 8;
 const shortDate = (date: Date) => date.toLocaleDateString([], { day: 'numeric', month: 'short' });
 const fullDate = (date: Date) => date.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-// With days it has a bar for each of them, otherwise a line from the first point to the last one.
 export function Chart({ title, points, days, unit, digits = 0, goals = [] }: ChartData) {
   const { colors, styles } = useStyles();
   const [width, setWidth] = useState(0);
@@ -30,7 +29,6 @@ export function Chart({ title, points, days, unit, digits = 0, goals = [] }: Cha
   }
 
   const [start, end] = [points[0].date.getTime(), points.at(-1)!.date.getTime()];
-  // From 0 at the left edge to 1 at the right one.
   const position = (date: Date) => Math.min(1, Math.max(0, days ? (days - daysSince(date) - 1) / days : (date.getTime() - start) / (end - start || 1)));
   const goalLines = goals.flatMap(({ from, value }, index) => {
     const next = goals.at(index + 1);

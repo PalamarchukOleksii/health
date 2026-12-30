@@ -12,7 +12,6 @@ export const deleteWeight = (id: string) => request(`/body-weights/${id}`, 'DELE
 export const weightDate = ({ recordedAtUtc }: WeightInput) =>
   new Date(recordedAtUtc).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-// One day is the latest weight compared with the one before, more days are their average and the change within them.
 export function weightSummary(weights: BodyWeight[], days: number) {
   const period = days === 1 ? weights.slice(0, 2) : weights.filter(({ recordedAtUtc }) => daysSince(new Date(recordedAtUtc)) < days);
   if (period.length === 0) return undefined;
@@ -32,7 +31,6 @@ export const weightPoints = (weights: BodyWeight[], days: number) =>
     .reverse();
 
 export function weightGoalText(weightKg: number, goalKg: number) {
-  // Rounded first, so it matches the weight on the screen.
   const difference = Math.round(Math.round(weightKg * 10) - goalKg * 10) / 10;
   if (difference === 0) return `Goal of ${goalKg.toLocaleString()} kg reached`;
   return `${Math.abs(difference).toLocaleString()} kg ${difference > 0 ? 'above' : 'below'} goal of ${goalKg.toLocaleString()} kg`;

@@ -1,6 +1,5 @@
 namespace HealthApi.Data.Models;
 
-// Counts from its start date until the next one starts.
 public class UserGoals
 {
     public Guid UserId { get; set; }

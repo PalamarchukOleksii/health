@@ -2,7 +2,6 @@ import { request } from '@/api/client';
 
 export type Portion = { name: string; grams: number };
 
-// The API stores nutrients per gram, the app shows them per 100 g like food labels do.
 type FoodResponse = {
   id: string;
   userId: string | null;
@@ -21,7 +20,6 @@ type FoodResponse = {
 export type FoodInput = { name: string; barcode: string | null; protein: number; carbohydrates: number; fat: number };
 export type Food = FoodInput & { id: string; calories: number; isMine: boolean; isRecipe: boolean; portions: Portion[]; isFavorite: boolean; lastLoggedAtUtc: string };
 
-// Some phones read a 12 digit barcode as 13 digits with a zero in front.
 export const toBarcode = (text: string) => (text.length === 12 ? `0${text}` : text);
 
 const per100 = (perGram: number) => Number((perGram * 100).toFixed(2));

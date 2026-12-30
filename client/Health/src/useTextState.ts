@@ -1,7 +1,6 @@
 import { useNativeState } from '@expo/ui';
 import { useLayoutEffect, useRef } from 'react';
 
-// Native fields keep their own text. This passes on what is typed, and changes the text only when the value comes from somewhere else.
 export function useTextState(value: string, onChangeText: (text: string) => void, digitsOnly: boolean) {
   const state = useNativeState(value);
   const typed = useRef(value);

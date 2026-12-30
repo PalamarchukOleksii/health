@@ -12,7 +12,6 @@ public class Exercise
 
     public virtual User? User { get; set; }
 
-    // Exercises without a user are shared with everyone.
     public static Expression<Func<Exercise, bool>> VisibleTo(Guid userId) =>
         e => e.UserId == null || e.UserId == userId;
 }

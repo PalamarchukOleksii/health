@@ -1,7 +1,6 @@
 import { request } from '@/api/client';
 import { dayQuery } from '@/day';
 
-// The position is the number the API uses for the type.
 export const SET_TYPES = ['Regular', 'Warm-up', 'Drop set'];
 
 export type SetInput = { reps: number; weightKg: number; type: number; toFailure: boolean; isPlanned?: boolean };

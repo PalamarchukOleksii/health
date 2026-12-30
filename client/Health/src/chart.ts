@@ -1,6 +1,5 @@
 export type Point = { date: Date; value: number };
 
-// Round numbers from at or below the lowest value to at or above the highest one.
 export function chartTicks(lowest: number, highest: number) {
   const [low, high] = highest - lowest < 1 ? [lowest - 0.5, highest + 0.5] : [lowest, highest];
   const rough = (high - low) / 3;

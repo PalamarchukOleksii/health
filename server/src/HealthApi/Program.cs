@@ -58,7 +58,6 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddOpenApi(options =>
 {
-  // Feature records are all named Request/Response, so prefix them with the feature name.
   options.CreateSchemaReferenceId = json => json.Type.DeclaringType is { } feature
     ? feature.Name + json.Type.Name
     : OpenApiOptions.CreateDefaultSchemaReferenceId(json);

@@ -3,7 +3,6 @@ import { dayQuery, isoDate, parseDate, recordedAt } from '@/day';
 
 export type WaterIntake = { id: string; amountMl: number; drink: string; hydrationPercent: number; recordedAtUtc: string };
 
-// How much of each drink counts as water, in percent. In studies only milk hydrates clearly better than water.
 export const DRINKS: Record<string, number> = {
   Water: 100,
   Tea: 100,
@@ -22,7 +21,6 @@ export const hydration = ({ amountMl, hydrationPercent }: WaterIntake) => (amoun
 
 export const getWater = (date: string) => request<WaterIntake[]>(`/water?${dayQuery(date)}`);
 
-// For more than one day it is the average of the days with water.
 export async function getWaterTotal(date: string, days: number) {
   const { amountMl, daysLogged } = await request<{ amountMl: number; daysLogged: number }>(`/water/total?${dayQuery(date, days)}`);
   return { amountMl: amountMl / Math.max(daysLogged, 1), daysLogged };

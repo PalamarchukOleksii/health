@@ -21,7 +21,6 @@ export function BarcodeScanner({ onScan, onClose }: Props) {
     return () => back.remove();
   }, [onClose]);
 
-  // The camera reports the same barcode many times.
   const scan = (barcode: string) => {
     if (scanned.current) return;
     scanned.current = true;

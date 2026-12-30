@@ -34,7 +34,6 @@ function getColors() {
   };
 }
 
-// Android reads the colors when this runs, so it has to run again when the scheme changes.
 function createStyles(_scheme: ColorSchemeName | null) {
   const colors = getColors();
 
@@ -58,7 +57,6 @@ function createStyles(_scheme: ColorSchemeName | null) {
     circleTrack: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderColor: colors.onHighlight, opacity: 0.2 },
     circleHalf: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
     card: { padding: 16, backgroundColor: colors.surface, borderRadius: 16 },
-    // Rows that belong together, with the same small gap as in native lists.
     group: { gap: 2, borderRadius: 16, overflow: 'hidden' },
     groupRow: { padding: 16, backgroundColor: colors.surface, borderRadius: 4 },
     groupTop: { borderTopLeftRadius: 16, borderTopRightRadius: 16 },

@@ -209,7 +209,6 @@ public partial class _20261229155227_Init : Migration
             column: "WorkoutId");
 
         // Source: Swiss Food Composition Database 7.1, Federal Food Safety and Veterinary Office, https://naehrwertdaten.ch
-        // Values are per 100 g, traces are 0.
         migrationBuilder.Sql("""
             INSERT INTO "Foods" ("Id", "Name", "ProteinGramsPerGram", "CarbohydratesGramsPerGram", "FatGramsPerGram", "AlcoholGramsPerGram")
             SELECT gen_random_uuid(), name, protein / 100.0, carbohydrates / 100.0, fat / 100.0, alcohol / 100.0

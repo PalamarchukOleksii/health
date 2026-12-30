@@ -15,7 +15,6 @@ public class Food
     public decimal CaloriesPerGram => CaloriesFrom(ProteinGramsPerGram, CarbohydratesGramsPerGram, FatGramsPerGram) + AlcoholGramsPerGram * 7;
 
     public virtual ICollection<FoodIntake> FoodIntakes { get; set; } = [];
-    // Only a recipe has them.
     public virtual ICollection<RecipeIngredient> Ingredients { get; set; } = [];
     public virtual User? User { get; set; }
 
@@ -36,7 +35,6 @@ public class Food
         AlcoholGramsPerGram = PerGram(f => f.AlcoholGramsPerGram);
     }
 
-    // Foods without a user are shared with everyone.
     public static Expression<Func<Food, bool>> VisibleTo(Guid userId) =>
         f => f.UserId == null || f.UserId == userId;
 }

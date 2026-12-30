@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 import { EntryActions } from '@/components/EntryActions';
 import { useStyles } from '@/styles';
 
-// Inside a group the group rounds the corners, a long list has to say which rows are first and last.
 type Props = { title: string; detail?: string; action?: ReactNode; onEdit?: () => void; onDelete?: () => unknown; isFirst?: boolean; isLast?: boolean };
 
 export function EntryRow({ title, detail, action, onEdit, onDelete, isFirst, isLast }: Props) {

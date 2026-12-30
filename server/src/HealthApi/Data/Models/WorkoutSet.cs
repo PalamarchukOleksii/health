@@ -6,7 +6,6 @@ public class WorkoutSet
     public Guid WorkoutId { get; set; }
     public Guid ExerciseId { get; set; }
     public int Order { get; set; }
-    // Not done yet.
     public bool IsPlanned { get; set; }
     public SetType Type { get; set; }
     public bool ToFailure { get; set; }

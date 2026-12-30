@@ -2,7 +2,6 @@ import { createStore } from '@/store';
 
 export type AddedExercise = { workoutId: string; exerciseId: string; exerciseName: string };
 
-// The server knows an exercise is in a workout only from its sets, so the phone remembers the picked ones and their order.
 const store = createStore<AddedExercise[]>('addedExercises', []);
 
 export const ROUTINE_FORM = 'routine';
